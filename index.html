@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>منصة المذاكرة التفاعلية — 5 مواد</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#d4af37" />
+  <link rel="apple-touch-icon" href="icon.png" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -255,6 +258,10 @@
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
+        <button id="pwa-install-btn" onclick="installPWA()"
+          class="hidden neo-btn btn-gold px-3.5 py-1.5 rounded-xl text-xs">
+          📲 تثبيت التطبيق
+        </button>
         <button id="header-back-btn" onclick="goToDashboard()"
           class="hidden neo-btn bg-[#232323] text-white border-zinc-500 px-3.5 py-1.5 rounded-xl text-xs">
           ← العودة للمواد
@@ -1581,6 +1588,42 @@
     // =========================================================================
     // 13. BOOTSTRAP
     // =========================================================================
+    // 13. BOOTSTRAP & PWA SUPPORT
+    // =========================================================================
+    let deferredInstallPrompt = null;
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const btn = document.getElementById("pwa-install-btn");
+      if (btn) btn.classList.remove("hidden");
+    });
+
+    async function installPWA() {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      const { outcome } = await deferredInstallPrompt.userChoice;
+      if (outcome === "accepted") {
+        const btn = document.getElementById("pwa-install-btn");
+        if (btn) btn.classList.add("hidden");
+      }
+      deferredInstallPrompt = null;
+    }
+
+    window.addEventListener("appinstalled", () => {
+      const btn = document.getElementById("pwa-install-btn");
+      if (btn) btn.classList.add("hidden");
+      deferredInstallPrompt = null;
+    });
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js")
+          .then(() => console.log("PWA ready offline!"))
+          .catch((err) => console.log("SW error:", err));
+      });
+    }
+
     window.addEventListener("DOMContentLoaded", () => {
       loadProgress();
       goToDashboard();
