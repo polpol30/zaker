@@ -1,0 +1,1480 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>منصة المذاكرة التفاعلية — 5 مواد</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-dark: #111111;
+      --bg-card: #1a1a1a;
+      --bg-elevated: #232323;
+      --gold: #d4af37;
+      --gold-light: #f3d675;
+      --burgundy: #6b1d2f;
+      --burgundy-dark: #4c1321;
+      --text-main: #f8f8f8;
+      --text-muted: #b3b3b3;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      font-family: 'Cairo', 'Tajawal', 'Segoe UI', Tahoma, Arial, sans-serif;
+      background-image:
+        radial-gradient(rgba(212, 175, 55, 0.08) 1px, transparent 1px),
+        linear-gradient(180deg, #111111 0%, #090909 100%);
+      background-size: 24px 24px, 100% 100%;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .neo-card {
+      background-color: var(--bg-card);
+      border: 2px solid #ffffff2b;
+      box-shadow: 5px 5px 0px #000000;
+      transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+    }
+
+    .neo-card-gold {
+      background-color: var(--bg-card);
+      border: 2px solid var(--gold);
+      box-shadow: 6px 6px 0px #000000;
+    }
+
+    .neo-card-white {
+      background-color: var(--bg-card);
+      border: 2px solid #ffffff;
+      box-shadow: 6px 6px 0px var(--gold);
+    }
+
+    .neo-btn {
+      border: 2px solid #000000;
+      box-shadow: 4px 4px 0px #000000;
+      font-weight: 800;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, opacity 0.15s ease;
+      cursor: pointer;
+    }
+
+    .neo-btn:hover:not(:disabled) {
+      transform: translate(-1px, -1px);
+      box-shadow: 5px 5px 0px #000000;
+    }
+
+    .neo-btn:active:not(:disabled) {
+      transform: translate(2px, 2px);
+      box-shadow: 2px 2px 0px #000000;
+    }
+
+    .neo-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-gold {
+      background-color: var(--gold);
+      color: #111111;
+      border-color: #ffffff;
+    }
+
+    .btn-burgundy {
+      background-color: var(--burgundy);
+      color: var(--gold-light);
+      border-color: var(--gold);
+    }
+
+    .tab-btn {
+      background-color: var(--bg-elevated);
+      color: var(--text-muted);
+      border: 2px solid #3c3c3c;
+      box-shadow: 3px 3px 0px #000000;
+      transition: all 0.15s ease;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background-color: var(--burgundy);
+      color: var(--gold-light);
+      border-color: var(--gold);
+      box-shadow: 4px 4px 0px #000000;
+    }
+
+    .subject-card:hover:not(.locked),
+    .game-card:hover {
+      border-color: var(--gold);
+      transform: translate(-2px, -2px);
+      box-shadow: 7px 7px 0px rgba(212, 175, 55, 0.35);
+    }
+
+    .option-btn {
+      background-color: #202020;
+      border: 2px solid #444444;
+      color: #f8f8f8;
+      box-shadow: 3px 3px 0px #000000;
+      transition: all 0.12s ease;
+      cursor: pointer;
+      text-align: right;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--gold);
+      background-color: #2b2416;
+    }
+
+    .option-btn.correct {
+      background-color: #0e3b2e;
+      border-color: #22c55e;
+      color: #dcfce7;
+    }
+
+    .option-btn.wrong {
+      background-color: #4a121b;
+      border-color: #ef4444;
+      color: #fee2e2;
+    }
+
+    .option-btn:disabled { cursor: default; }
+
+    /* Flip cards */
+    .flip-card {
+      perspective: 1000px;
+      cursor: pointer;
+      min-height: 225px;
+    }
+
+    .flip-card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 225px;
+      transition: transform 0.55s;
+      transform-style: preserve-3d;
+    }
+
+    .flip-card.flipped .flip-card-inner { transform: rotateY(180deg); }
+
+    .flip-front, .flip-back {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      border-radius: 1rem;
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .flip-front {
+      background-color: var(--bg-card);
+      border: 2px solid var(--gold);
+      box-shadow: 5px 5px 0px #000000;
+    }
+
+    .flip-back {
+      background-color: var(--burgundy);
+      border: 2px solid #ffffff;
+      box-shadow: 5px 5px 0px var(--gold);
+      transform: rotateY(180deg);
+    }
+
+    /* Match game cards */
+    .match-item {
+      background: #202020;
+      border: 2px solid #444;
+      box-shadow: 3px 3px 0 #000;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .match-item.selected {
+      border-color: var(--gold);
+      background: #332914;
+      color: var(--gold-light);
+      transform: translate(-1px, -1px);
+    }
+    .match-item.matched {
+      border-color: #22c55e;
+      background: #0d3326;
+      color: #bbf7d0;
+      cursor: default;
+      opacity: 0.85;
+    }
+    .match-item.wrong-flash {
+      border-color: #ef4444;
+      background: #4a121b;
+    }
+
+    .fade-in { animation: fadeIn 0.25s ease-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Confetti canvas */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 9999;
+    }
+  </style>
+</head>
+<body class="pb-16">
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- ==================== TOP NAVIGATION BAR ==================== -->
+  <header class="sticky top-0 z-40 bg-[#111111]/95 backdrop-blur border-b-2 border-[#d4af37]">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col md:flex-row md:items-center justify-between gap-3">
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 cursor-pointer" onclick="goToDashboard()">
+          <div class="w-11 h-11 rounded-xl bg-[#6b1d2f] border-2 border-[#d4af37] flex items-center justify-center text-2xl shadow-[3px_3px_0_#000]">
+            🎓
+          </div>
+          <div>
+            <h1 class="text-base sm:text-lg font-black text-[#d4af37] leading-tight">
+              منصة المذاكرة التفاعلية
+            </h1>
+            <p class="text-[11px] font-bold text-zinc-400">
+              5 مواد دراسية • 10 ألعاب تفاعلية • شرح فوري بعد كل إجابة
+            </p>
+          </div>
+        </div>
+        <button id="sound-toggle-btn" onclick="toggleSound()" title="تشغيل/كتم الصوت"
+          class="neo-btn bg-[#232323] text-[#d4af37] border-[#d4af37]/60 px-3 py-1.5 rounded-xl text-xs md:hidden">
+          🔊
+        </button>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="header-back-btn" onclick="goToDashboard()"
+          class="hidden neo-btn bg-[#232323] text-white border-zinc-500 px-3.5 py-1.5 rounded-xl text-xs">
+          ← العودة للمواد
+        </button>
+        <div class="px-3 py-1.5 rounded-xl bg-[#1a1a1a] border-2 border-[#d4af37] text-xs font-extrabold text-[#f3d675] shadow-[3px_3px_0_#000]">
+          ⚡ XP: <span id="hud-xp">0</span>
+        </div>
+        <div class="px-3 py-1.5 rounded-xl bg-[#1a1a1a] border-2 border-orange-500 text-xs font-extrabold text-orange-300 shadow-[3px_3px_0_#000]">
+          🔥 سلسلة: <span id="hud-streak">0</span>
+        </div>
+        <div class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#1a1a1a] border-2 border-emerald-500/80 text-xs font-extrabold text-emerald-300 shadow-[3px_3px_0_#000]">
+          <span>التقدم: <span id="hud-progress-pct">0%</span></span>
+          <div class="w-16 h-2 bg-black rounded-full overflow-hidden border border-zinc-700">
+            <div id="hud-progress-bar" class="h-full bg-emerald-400 transition-all duration-300" style="width:0%"></div>
+          </div>
+        </div>
+        <button id="sound-toggle-btn-desktop" onclick="toggleSound()" title="تشغيل/كتم الصوت"
+          class="hidden md:inline-flex neo-btn bg-[#232323] text-[#d4af37] border-[#d4af37]/60 px-3 py-1.5 rounded-xl text-xs">
+          🔊 الصوت
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 pt-6 space-y-6">
+
+    <!-- ==================== VIEW 1: MAIN DASHBOARD ==================== -->
+    <section id="view-dashboard" class="space-y-6 fade-in">
+      <div class="neo-card-gold rounded-2xl p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="space-y-1.5">
+          <h2 class="text-xl sm:text-2xl font-black text-white">اختر المادة وابدأ تحدي الامتياز 🚀</h2>
+          <p class="text-xs sm:text-sm text-zinc-300 max-w-2xl leading-relaxed">
+            منصة موحّدة تضم 5 مواد دراسية. مادة <span class="text-[#d4af37] font-black">«مبادئ محاسبة التكاليف»</span> مفعّلة بالكامل بـ <span class="text-[#f3d675] font-black">10 ألعاب تفاعلية</span> وأكثر من <span class="text-[#f3d675] font-black">120 سؤال وتدريب</span> مع شرح تفصيلي يظهر فوراً بعد كل إجابة.
+          </p>
+        </div>
+        <div class="flex items-center gap-3 shrink-0">
+          <div class="px-4 py-2.5 rounded-xl bg-[#111111] border-2 border-[#d4af37] text-center shadow-[4px_4px_0_#000]">
+            <div class="text-[11px] font-bold text-zinc-400">المواد المفعّلة</div>
+            <div class="text-lg font-black text-[#d4af37]">1 / 5</div>
+          </div>
+          <div class="px-4 py-2.5 rounded-xl bg-[#111111] border-2 border-zinc-600 text-center shadow-[4px_4px_0_#000]">
+            <div class="text-[11px] font-bold text-zinc-400">أسئلة التكاليف</div>
+            <div id="dash-total-q" class="text-lg font-black text-emerald-400">0+</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="subjects-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </section>
+
+    <!-- ==================== VIEW 2: SUBJECT WORKSPACE ==================== -->
+    <section id="view-subject" class="hidden space-y-6 fade-in">
+      <!-- Subject Header & 3 Tabs -->
+      <div class="neo-card-gold rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <span id="subject-header-icon" class="text-3xl sm:text-4xl"></span>
+            <div>
+              <h2 id="subject-header-title" class="text-lg sm:text-2xl font-black text-[#d4af37]"></h2>
+              <p id="subject-header-sub" class="text-xs sm:text-sm text-zinc-400"></p>
+            </div>
+          </div>
+          <button onclick="resetSubjectProgress()" class="neo-btn bg-[#252525] text-zinc-300 border-zinc-600 px-3 py-1.5 rounded-xl text-[11px]">
+            🔄 تصفير النقاط
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2 overflow-x-auto pt-3 border-t border-zinc-800 pb-1">
+          <button onclick="switchSubjectTab('games')" data-stab="games" class="tab-btn active px-4 py-2.5 rounded-xl text-sm font-extrabold whitespace-nowrap">
+            🎮 الألعاب والتدريبات (10)
+          </button>
+          <button onclick="switchSubjectTab('prescription')" data-stab="prescription" class="tab-btn px-4 py-2.5 rounded-xl text-sm font-extrabold whitespace-nowrap">
+            💊 روشتة قبل اللجنة
+          </button>
+          <button onclick="switchSubjectTab('formulas')" data-stab="formulas" class="tab-btn px-4 py-2.5 rounded-xl text-sm font-extrabold whitespace-nowrap">
+            📐 جدول القوانين
+          </button>
+        </div>
+      </div>
+
+      <!-- TAB 1: GAMES & ARENA -->
+      <div id="stab-games" class="space-y-5">
+        <div id="games-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"></div>
+
+        <!-- Active Quiz / Game Arena -->
+        <div id="quiz-arena" class="hidden neo-card-white rounded-2xl p-5 sm:p-6 space-y-5 fade-in">
+          <!-- Top Bar -->
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b-2 border-zinc-800 pb-3">
+            <div>
+              <span id="quiz-category-badge" class="inline-block px-3 py-1 rounded-lg text-xs font-extrabold bg-[#6b1d2f] text-[#f3d675] border border-[#d4af37]/70"></span>
+              <h3 id="quiz-counter" class="text-xs sm:text-sm font-bold text-zinc-400 mt-1.5"></h3>
+            </div>
+            <div class="flex items-center gap-2">
+              <div id="timer-badge" class="hidden px-3 py-1.5 rounded-xl bg-red-950 border-2 border-red-500 text-red-200 text-xs font-black">
+                ⏱️ <span id="timer-seconds">30</span> ث
+              </div>
+              <button onclick="closeQuiz()" class="neo-btn bg-[#252525] text-zinc-200 border-zinc-600 px-3.5 py-1.5 rounded-xl text-xs">
+                ↩ رجوع للألعاب
+              </button>
+            </div>
+          </div>
+
+          <!-- Millionaire Lifelines (shown only for Millionaire game) -->
+          <div id="millionaire-bar" class="hidden flex-wrap items-center justify-between gap-3 bg-[#121212] border-2 border-[#d4af37]/60 rounded-xl p-3">
+            <div class="text-xs sm:text-sm font-black text-[#f3d675]">
+              🏆 المستوى: <span id="mill-level">1</span> / 12
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="ll-5050" onclick="useLifeline('5050')" class="neo-btn bg-[#6b1d2f] text-[#f3d675] border-[#d4af37] px-3 py-1 rounded-lg text-xs">
+                ✂️ حذف إجابتين
+              </button>
+              <button id="ll-hint" onclick="useLifeline('hint')" class="neo-btn bg-[#262626] text-amber-300 border-amber-500 px-3 py-1 rounded-lg text-xs">
+                💡 تلميح القانون
+              </button>
+              <button id="ll-skip" onclick="useLifeline('skip')" class="neo-btn bg-[#262626] text-sky-300 border-sky-500 px-3 py-1 rounded-lg text-xs">
+                ⏭️ تخطي السؤال
+              </button>
+            </div>
+          </div>
+
+          <div id="hint-banner" class="hidden bg-amber-950/60 border-2 border-amber-500 rounded-xl p-3 text-xs sm:text-sm font-bold text-amber-200"></div>
+
+          <!-- Question & Options Area (for standard quizzes) -->
+          <div id="standard-quiz-body" class="space-y-4">
+            <div id="quiz-question" class="text-base sm:text-xl font-black text-white leading-relaxed"></div>
+            <div id="quiz-options" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+          </div>
+
+          <!-- Matching Game Body -->
+          <div id="matching-game-body" class="hidden space-y-4">
+            <p class="text-xs sm:text-sm font-bold text-zinc-300">
+              اضغط على عنصر من العمود الأيمن ثم اضغط على ما يطابقه من العمود الأيسر لتكوين أزواج صحيحة!
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div id="match-left" class="space-y-2.5"></div>
+              <div id="match-right" class="space-y-2.5"></div>
+            </div>
+            <div class="flex justify-between items-center pt-2">
+              <span id="match-progress" class="text-xs font-extrabold text-[#d4af37]"></span>
+              <button onclick="nextMatchRound()" id="match-next-btn" class="hidden neo-btn btn-gold px-5 py-2 rounded-xl text-sm">
+                الجولة التالية ⬅
+              </button>
+            </div>
+          </div>
+
+          <!-- Fill-in-the-Blank Body -->
+          <div id="fill-quiz-body" class="hidden space-y-4">
+            <div id="fill-prompt" class="text-base sm:text-xl font-black text-white leading-relaxed"></div>
+            <div id="fill-equation" class="bg-[#121212] border-2 border-[#d4af37] rounded-xl p-4 text-center text-base sm:text-lg font-black text-[#f3d675]"></div>
+            <div id="fill-options" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+          </div>
+
+          <!-- POST-ANSWER EXPLANATION BOX (MANDATORY IN EVERY GAME) -->
+          <div id="feedback-box" class="hidden rounded-2xl p-4 sm:p-5 border-2 fade-in space-y-3">
+            <div id="feedback-status" class="text-base sm:text-lg font-black"></div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs sm:text-sm">
+              <div class="bg-[#111111] border border-zinc-700 rounded-xl p-3">
+                <div class="text-[11px] font-extrabold text-[#d4af37] mb-1">📌 المصدر</div>
+                <div id="feedback-source" class="text-zinc-200 font-bold"></div>
+              </div>
+              <div class="bg-[#111111] border border-zinc-700 rounded-xl p-3">
+                <div class="text-[11px] font-extrabold text-[#d4af37] mb-1">📐 القانون أو القاعدة المحاسبية</div>
+                <div id="feedback-formula" class="text-zinc-100 font-bold"></div>
+              </div>
+            </div>
+            <div class="bg-[#111111] border border-[#d4af37]/50 rounded-xl p-3.5 text-xs sm:text-sm">
+              <div class="text-[11px] font-extrabold text-emerald-400 mb-1">🧮 خطوات الحل بالأرقام</div>
+              <div id="feedback-steps" class="text-zinc-200 leading-relaxed"></div>
+            </div>
+            <div class="pt-1 flex justify-end">
+              <button id="next-question-btn" onclick="nextQuestion()" class="neo-btn btn-gold px-6 py-2.5 rounded-xl text-sm">
+                السؤال التالي ⬅
+              </button>
+            </div>
+          </div>
+
+          <!-- Game Summary Screen -->
+          <div id="quiz-summary" class="hidden text-center py-6 space-y-4 fade-in">
+            <div id="summary-emoji" class="text-6xl">🏆</div>
+            <h3 id="summary-title" class="text-2xl font-black text-[#d4af37]"></h3>
+            <p id="summary-stats" class="text-sm sm:text-base font-bold text-zinc-200"></p>
+            <div class="flex flex-wrap justify-center gap-3 pt-2">
+              <button onclick="restartCurrentGame()" class="neo-btn btn-gold px-6 py-2.5 rounded-xl text-sm">
+                🔄 العب مرة أخرى
+              </button>
+              <button onclick="closeQuiz()" class="neo-btn btn-burgundy px-6 py-2.5 rounded-xl text-sm">
+                🎮 اختيار لعبة أخرى
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: PRESCRIPTION (FLIP CARDS) -->
+      <div id="stab-prescription" class="hidden space-y-4">
+        <div class="neo-card rounded-xl p-4 text-xs sm:text-sm font-bold text-zinc-200 border-[#d4af37]/70 flex items-center justify-between gap-3">
+          <span>💡 اضغط على أي بطاقة لقلبها ورؤية القاعدة الصح لأخطر فخاخ الامتحان وتريكات الدكتور.</span>
+          <span class="px-2.5 py-1 rounded-lg bg-[#6b1d2f] text-[#f3d675] text-xs font-black shrink-0" id="presc-count"></span>
+        </div>
+        <div id="prescription-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+      </div>
+
+      <!-- TAB 3: FORMULAS TABLE -->
+      <div id="stab-formulas" class="hidden space-y-4">
+        <div class="flex flex-col sm:flex-row gap-3">
+          <input id="formula-search" type="text" oninput="filterFormulas()"
+            placeholder="🔍 ابحث عن قانون، كلمة مفتاحية، أو فصل..."
+            class="flex-1 px-4 py-3 rounded-xl bg-[#1a1a1a] border-2 border-[#d4af37]/70 text-white text-sm font-bold placeholder-zinc-500 focus:outline-none focus:border-[#d4af37] shadow-[4px_4px_0_#000]" />
+          <select id="formula-filter" onchange="filterFormulas()"
+            class="px-4 py-3 rounded-xl bg-[#1a1a1a] border-2 border-zinc-600 text-white text-sm font-bold focus:outline-none focus:border-[#d4af37] shadow-[4px_4px_0_#000]">
+            <option value="all">كل الفصول</option>
+            <option value="المفاهيم والتبويب">المفاهيم والتبويب</option>
+            <option value="المواد والأجور">المواد والأجور</option>
+            <option value="التوزيع والنظريات">التوزيع والنظريات</option>
+            <option value="المراحل والأوامر والمقاولات">المراحل والأوامر والمقاولات</option>
+          </select>
+        </div>
+        <div class="neo-card rounded-2xl overflow-hidden border-[#d4af37]/70">
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs sm:text-sm text-right">
+              <thead class="bg-[#6b1d2f] text-[#f3d675] border-b-2 border-[#d4af37]">
+                <tr>
+                  <th class="p-3.5 font-black whitespace-nowrap">القانون / القاعدة</th>
+                  <th class="p-3.5 font-black whitespace-nowrap">التصنيف</th>
+                  <th class="p-3.5 font-black">المعادلة المحاسبية</th>
+                  <th class="p-3.5 font-black">فخ / ملاحظة الامتحان</th>
+                </tr>
+              </thead>
+              <tbody id="formulas-tbody" class="divide-y divide-zinc-800 bg-[#1a1a1a]"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. AUDIO EFFECTS (Web Audio API - Optional Mute Toggle) & CONFETTI
+    // =========================================================================
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      return audioCtx;
+    }
+
+    function playTone(type) {
+      if (!soundEnabled) return;
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        const now = ctx.currentTime;
+        if (type === "correct") {
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.setValueAtTime(659.25, now + 0.08);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+          osc.start(now);
+          osc.stop(now + 0.26);
+        } else if (type === "wrong") {
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(220, now);
+          osc.frequency.setValueAtTime(165, now + 0.1);
+          gain.gain.setValueAtTime(0.09, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+          osc.start(now);
+          osc.stop(now + 0.27);
+        } else if (type === "click") {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(420, now);
+          gain.gain.setValueAtTime(0.04, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+          osc.start(now);
+          osc.stop(now + 0.07);
+        }
+      } catch {}
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      const mobileBtn = document.getElementById("sound-toggle-btn");
+      const deskBtn = document.getElementById("sound-toggle-btn-desktop");
+      if (mobileBtn) mobileBtn.textContent = soundEnabled ? "🔊" : "🔇";
+      if (deskBtn) deskBtn.textContent = soundEnabled ? "🔊 الصوت" : "🔇 مكتوم";
+    }
+
+    function launchConfetti() {
+      const canvas = document.getElementById("confetti-canvas");
+      const ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ["#d4af37", "#f3d675", "#ffffff", "#6b1d2f", "#22c55e"];
+      const particles = Array.from({ length: 70 }, () => ({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * 100,
+        r: 4 + Math.random() * 6,
+        vx: (Math.random() - 0.5) * 4,
+        vy: 3 + Math.random() * 4,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        life: 90 + Math.random() * 40
+      }));
+      function frame() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        let alive = false;
+        particles.forEach(p => {
+          if (p.life > 0) {
+            alive = true;
+            p.x += p.vx;
+            p.y += p.vy;
+            p.life--;
+            ctx.fillStyle = p.color;
+            ctx.fillRect(p.x, p.y, p.r, p.r * 0.6);
+          }
+        });
+        if (alive) requestAnimationFrame(frame);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      requestAnimationFrame(frame);
+    }
+
+    // =========================================================================
+    // 2. LOCAL STORAGE PERSISTENCE
+    // =========================================================================
+    const STORAGE_KEY = "uni_interactive_platform_v3";
+    let progress = { xp: 0, streak: 0, bestStreak: 0, solved: {}, bestScores: {} };
+
+    function loadProgress() {
+      try {
+        const s = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (s && typeof s === "object") {
+          progress = {
+            xp: Number(s.xp) || 0,
+            streak: Number(s.streak) || 0,
+            bestStreak: Number(s.bestStreak) || 0,
+            solved: s.solved || {},
+            bestScores: s.bestScores || {}
+          };
+        }
+      } catch {}
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+      } catch {}
+    }
+
+    function resetSubjectProgress() {
+      progress = { xp: 0, streak: 0, bestStreak: 0, solved: {}, bestScores: {} };
+      saveProgress();
+      updateHUD();
+      if (activeSubject) renderGamesGrid();
+    }
+
+    // =========================================================================
+    // 3. MASSIVE COST ACCOUNTING QUESTION BANK (ALL 10 CHAPTERS)
+    // =========================================================================
+
+    // GAME 1: True / False Marathon (26 questions)
+    const TF_QUESTIONS = [
+      { q: "تعرف التكلفة بأنها تضحية اقتصادية يقابلها منفعة.", options: ["صح (✓)", "خطأ (×)"], answer: 0, source: "الفصل الأول / الإطار المعرفي", formula: "التكلفة = تضحية اقتصادية يقابلها منفعة", steps: "بخلاف الخسارة التي تُعد تضحية اقتصادية بدون منفعة أو إيراد." },
+      { q: "توفر محاسبة التكاليف للمحاسبة المالية البيانات الخاصة بإهلاك الأصول.", options: ["صح (✓)", "خطأ (×)"], answer: 1, source: "الفصل الأول / العلاقة مع المحاسبة المالية", formula: "المالية تحسب الإهلاك ← التكاليف تقيّم المخزون وتكلفة المبيعات", steps: "العكس هو الصحيح؛ المحاسبة المالية هي التي تحدد الإهلاك وتزود به محاسبة التكاليف." },
+      { q: "توفر محاسبة التكاليف للمحاسبة المالية البيانات الخاصة بتكلفة المخزون السلعي.", options: ["صح (✓)", "خطأ (×)"], answer: 0, source: "الفصل الأول / العلاقة مع المحاسبة المالية", formula: "مخرجات التكاليف = تكلفة الإنتاج والمخزون آخر المدة وتكلفة المبيعات", steps: "تعتمد المحاسبة المالية على أرقام التكاليف لإعداد قائمة الدخل والميزانية." },
+      { q: "الهدف الوحيد لمحاسبة التكاليف هو قياس تكلفة المنتج.", options: ["صح (✓)", "خطأ (×)"], answer: 1, source: "الفصل الأول / أهداف محاسبة التكاليف", formula: "أهداف التكاليف: القياس + الرقابة + التسعير + التخطيط وترشيد القرارات", steps: "قياس التكلفة أحد الأهداف وليس الهدف الوحيد." },
+      { q: "تطبق محاسبة التكاليف في النشاط الصناعي فقط.", options: ["صح (✓)", "خطأ (×)"], answer: 1, source: "الفصل الأول / نطاق التطبيق", formula: "تطبق في الصناعي والتجاري والخدمي والزراعي", steps: "أي منشأة تحتاج إلى ضبط تكلفتها وتحديد أسعارها تطبق محاسبة التكاليف." },
+      { q: "الضياع هو تكلفة مستنفذة لم تحقق إيراداً ولا يمكن تجنبها.", options: ["صح (✓)", "خطأ (×)"], answer: 1, source: "الفصل الأول / الفرق بين الضياع والخسارة", formula: "الضياع = يمكن تجنبه (إهمال) | الخسارة = لا يمكن تجنبها (ظرف طارئ)", steps: "ما لا يمكن تجنبه هو «الخسارة»، أما الضياع فكان من الممكن تجنبه ويُحاسب المسؤول عنه." },
+      { q: "تهدف محاسبة التكاليف إلى تحديد نتيجة أعمال المنشأة من ربح أو خسارة.", options: ["صح (✓)", "خطأ (×)"], answer: 1, source: "الفصل الأول / مقارنة المالية والتكاليف", formula: "تحديد نتيجة الأعمال = هدف المحاسبة المالية", steps: "هدف محاسبة التكاليف هو تحديد تكلفة الإنتاج من مواد وأجور وتكاليف غير مباشرة." },
+      { q: "تكلفة الوحدة من التكاليف المتغيرة تظل ثابتة رغم تغير حجم الإنتاج.", options: ["صح (✓)", "خطأ (×)"], answer: 0, source: "الفصل الثاني / سلوك التكاليف", formula: "المتغيرة: إجمالياً متغيرة | للوحدة ثابتة", steps: "بينما التكاليف الثابتة: إجمالياً ثابتة | نصيب الوحدة منها متغير عكسياً." },
+      { q: "تبويب التكاليف حسب التبويب النوعي يقسمها إلى مباشرة وغير مباشرة.", options: ["صح (✓)", "خطأ (×)"], answer: 1, source: "الفصل الثاني / أسس تبويب التكاليف", formula: "النوعي = (مواد / أجور / أخرى) | علاقة بالمنتج = (مباشرة / غير مباشرة)", steps: "التبويب النوعي يركز على طبيعة العنصر وليس علاقته بالمنتج." },
+      { q: "جميع التكاليف المتغيرة تكاليف مباشرة.", options: ["صح (✓)", "خطأ (×)"], answer: 1, source: "الفصل الثاني / العلاقة بين المباشرة والمتغيرة", formula: "كل المباشرة متغيرة، وليست كل المتغيرة مباشرة", steps: "توجد تكاليف متغيرة غير مباشرة مثل القوى المحركة والزيوت وقطع الغيار." },
+      { q: "التبويب الوظيفي يقسم التكاليف إلى صناعية وتسويقية وإدارية.", options: ["صح (✓)", "خطأ (×)"], answer: 0, source: "الفصل الثاني / التبويب الوظيفي", formula: "الوظائف الرئيسية للمنشأة: الإنتاج / التسويق / الإدارة", steps: "يربط كل عنصر تكلفة بالوظيفة التي أنفقته." },
+      { q: "التكاليف المباشرة هي التكاليف التي يمكن تتبعها بصورة اقتصادية.", options: ["صح (✓)", "خطأ (×)"], answer: 0, source: "الفصل الثاني / تعريف التكاليف المباشرة", formula: "تتوافر لها مقياس عيني مباشر ولا تحتاج أساس تحميل", steps: "المنتج هو المستفيد الوحيد منها." },
+      { q: "تحظى نظرية التكاليف الإجمالية (الكلية) بالقبول العام محاسبياً لإعداد القوائم المالية المنشورة.", options: ["صح (✓)", "خطأ (×)"], answer: 0, source: "الفصل الثالث / النظرية الكلية", formula: "الكلية تتوافق مع مبدأ المقابلة ولا تتطلب فصل الثابت عن المتغير", steps: "لذلك هي المعتمدة في المحاسبة المالية المنشورة." },
+      { q: "النظرية المستغلة تعتمد على الطاقة الإنتاجية القصوى والفعلية.", options: ["صح (✓)", "خطأ (×)"], answer: 0, source: "الفصل الثالث / النظرية المستغلة", formula: "نسبة الاستغلال = الطاقة الفعلية ÷ الطاقة القصوى", steps: "تُحمل الإنتاج بالجزء المستغل من الثابتة وترحّل غير المستغل كخسارة لقائمة الدخل." },
+      { q: "يفضل اتباع طريقة الوارد أخيراً يصرف أولاً (LIFO) في حالة ارتفاع الأسعار المستمر.", options: ["صح (✓)", "خطأ (×)"], answer: 0, source: "الفصل الرابع / تسعير المخازن", formula: "LIFO في التضخم = تحميل الإنتاج بأحدث الأسعار المرتفعة", steps: "مما يجعل تكلفة الإنتاج قريبة من أسعار السوق الجارية." },
+      { q: "عند استخدام طريقة FIFO، يتم تقييم مخزون آخر الفترة على أساس أسعار أقدم الكميات.", options: ["صح (✓)", "خطأ (×)"], answer: 1, source: "الفصل الرابع / طريقة FIFO", formula: "في FIFO: المنصرف بالأقدم | مخزون آخر المدة بالأحدث", steps: "الكميات القديمة تُصرف أولاً فتبقى الحديثة في المخزن آخر الفترة." },
+      { q: "تعالج تكلفة التالف الطبيعي على أنها خسارة في قائمة الدخل.", options: ["صح (✓)", "خطأ (×)"], answer: 1, source: "الفصل الرابع / التالف الطبيعي وغير الطبيعي", formula: "التالف الطبيعي = تكلفة غير مباشرة | غير الطبيعي = خسارة", steps: "التالف الطبيعي يحدث ضمن الحدود الفنية المسموح بها." },
+      { q: "المزايا العينية التي يحصل عليها العامل تُعالج ضمن تكلفة الأجور.", options: ["صح (✓)", "خطأ (×)"], answer: 0, source: "الفصل الخامس / عناصر تكلفة العمل", formula: "إجمالي الأجر = أجر نقدي + حصة المنشأة في التأمينات + مزايا عينية", steps: "تشمل كل ما تتحمله المنشأة مقابل خدمات العامل." },
+      { q: "تعالج تكلفة الوقت الضائع الطبيعي (المسموح به) على أنها خسارة.", options: ["صح (✓)", "خطأ (×)"], answer: 1, source: "الفصل الخامس / تحليل الوقت الضائع", formula: "الطبيعي المسموح به = أجر غير مباشر | غير المسموح به = خسارة", steps: "مثل وقت تجهيز الآلات وانتقال العمال داخل المصنع." },
+      { q: "في نظام التكاليف على أساس الأنشطة (ABC)، الموارد هي التي تستهلك الأنشطة.", options: ["صح (✓)", "خطأ (×)"], answer: 1, source: "الفصل السابع / نظام ABC", formula: "المنتجات تستهلك الأنشطة ← الأنشطة تستهلك الموارد", steps: "العكس هو الصحيح تماماً." },
+      { q: "يستخدم محرك التكلفة للتعبير عن النشاط بمقياس كمي ويعكس مخرجات النشاط.", options: ["صح (✓)", "خطأ (×)"], answer: 0, source: "الفصل السابع / محركات التكلفة", formula: "معدل تحميل النشاط = تكلفة المجمع ÷ إجمالي محرك التكلفة", steps: "مثل عدد مرات نقل المواد أو ساعات تشغيل الآلات." },
+      { q: "يقوم نظام المراحل الإنتاجية على الإنتاج المستمر للمنتجات النمطية المتشابهة.", options: ["صح (✓)", "خطأ (×)"], answer: 0, source: "الفصل الثامن / خصائص المراحل الإنتاجية", formula: "المراحل = إنتاج نمطي مستمر | الأوامر = إنتاج حسب مواصفات العميل", steps: "لذلك تُتجمع التكاليف لكل مرحلة ثم تقسم على الإنتاج المتجانس." },
+      { q: "في المرحلة الثانية، نسبة إتمام التكلفة المستلمة لوحدات تحت التشغيل آخر الفترة دائماً 100%.", options: ["صح (✓)", "خطأ (×)"], answer: 0, source: "الفصل الثامن / المرحلة الثانية", formula: "التكلفة المستلمة تدخل المرحلة الثانية كاملة منذ البداية", steps: "لأن الوحدات اكتملت تماماً في المرحلة الأولى قبل تحويلها." },
+      { q: "تتمثل خسارة التالف الطبيعي في الفرق بين تكلفة التالف الطبيعي والقيمة البيعية له.", options: ["صح (✓)", "خطأ (×)"], answer: 0, source: "الفصل الثامن / معالجة التالف", formula: "صافي خسارة التالف الطبيعي = تكلفته − قيمته البيعية", steps: "القيمة البيعية تقلل من صافي عبء التالف." },
+      { q: "يقوم نظام الأوامر الإنتاجية على المواصفات التي يحددها العميل مقدماً.", options: ["صح (✓)", "خطأ (×)"], answer: 0, source: "الفصل التاسع / الأوامر الإنتاجية", formula: "كل أمر إنتاجي له بطاقة تكاليف مستقلة", steps: "مثل صناعة السفن والأثاث المخصص والمقاولات." },
+      { q: "تُسوى فروق التحميل في قائمة الدخل إذا كانت ناتجة عن ظروف غير عادية أو تقلبات موسمية.", options: ["صح (✓)", "خطأ (×)"], answer: 0, source: "الفصل التاسع / فروق التحميل", formula: "أخطاء تقدير = تعديل الأوامر | ظروف غير عادية/موسمية = قائمة الدخل", steps: "وتُطرح الفروق إذا كانت المحملة أكبر من الفعلية وتُضاف إذا كانت أقل." }
+    ];
+
+    // GAME 2: Comprehensive MCQ Bank (25 questions)
+    const MCQ_QUESTIONS = [
+      { q: "تُعرف التكلفة على أنها:", options: ["مصروف حقق إيراد", "تضحية اقتصادية يقابلها منفعة", "خسارة طارئة", "لا شيء مما سبق"], answer: 1, source: "الفصل الأول / MCQ", formula: "التكلفة = تضحية اقتصادية يقابلها منفعة متوقعة", steps: "المصروف هو تكلفة مستنفذة حققت إيراداً، والخسارة بدون منفعة." },
+      { q: "الرقابة التي تمنع التجاوزات أثناء التشغيل بمطابقة الفعلي بالمعياري تُسمى:", options: ["الرقابة المصححة", "الرقابة المانعة", "الرقابة اللاحقة", "لا شيء مما سبق"], answer: 1, source: "الفصل الأول / أنواع الرقابة", formula: "الرقابة المانعة = أثناء التشغيل لمنع الانحراف قبل تفاقمه", steps: "أما اللاحقة فتحدث بعد انتهاء التشغيل." },
+      { q: "أي مما يلي يُعد تكلفة صناعية غير مباشرة متغيرة؟", options: ["إيجار المصنع", "مواد خام مباشرة", "القوى المحركة للآلات", "إهلاك الآلات"], answer: 2, source: "الفصل الثاني / MCQ", formula: "متغيرة غير مباشرة = تتغير مع الإنتاج ولا تتبع منتجاً واحداً", steps: "إيجار وإهلاك المصنع ثابتان، والمواد الخام مباشرة." },
+      { q: "شراء بضاعة 50,000 ج، مصروفات متنوعة 15,000 ج، بيع بضاعة 28,000 ج، حريق بإهمال 2,000 ج، تلف انقطاع كهرباء 5,000 ج. قيمة «المصروف» تساوي:", options: ["28,000 ج", "43,000 ج", "50,000 ج", "65,000 ج"], answer: 1, source: "الفصل الأول / التمرين الأول", formula: "المصروف = تكلفة مستنفذة حققت إيراداً", steps: "28,000 (بضاعة مباعة) + 15,000 (مصروفات متنوعة) = 43,000 ج." },
+      { q: "في نفس التمرين الأول، قيمة «الأصل المتداول (غير المستنفذة)» تساوي:", options: ["15,000 ج", "22,000 ج", "35,000 ج", "50,000 ج"], answer: 0, source: "الفصل الأول / التمرين الأول", formula: "الأصل = إجمالي التكاليف − المستنفذة", steps: "الإجمالي = 65,000 ج | المستنفذة = 28,000+15,000+2,000+5,000 = 50,000 ج | الأصل = 15,000 ج." },
+      { q: "مواد مستخدمة 7,000 ج، إهلاك آلات المصنع 8,000 ج، عمولة مندوبي البيع 6,000 ج، تعبئة على خط الإنتاج 5,000 ج. التكاليف الصناعية تساوي:", options: ["15,000 ج", "20,000 ج", "18,000 ج", "7,000 ج"], answer: 1, source: "الفصل الثاني / التمرين الثاني", formula: "الصناعية = مواد + إهلاك آلات المصنع + تغليف خط الإنتاج", steps: "7,000 + 8,000 + 5,000 = 20,000 ج (عمولة البيع تسويقية)." },
+      { q: "في نفس البيانات السابقة، إجمالي التكاليف المتغيرة يساوي:", options: ["10,000 ج", "15,000 ج", "18,000 ج", "20,000 ج"], answer: 2, source: "الفصل الثاني / التمرين الثاني", formula: "المتغيرة = كل البنود ما عدا إهلاك الآلات (ثابت)", steps: "7,000 + 6,000 + 5,000 = 18,000 ج." },
+      { q: "في جدول التبويب الشامل (18 عنصراً، إجمالي 547,000 ج)، بلغت التكاليف الصناعية:", options: ["280,000 ج", "330,000 ج", "365,000 ج", "395,000 ج"], answer: 2, source: "ملف جميع الجداول / جدول 3", formula: "صناعية (365,000) + تسويقية (80,000) + إدارية (102,000) = 547,000 ج", steps: "التبويب الوظيفي يفصل المصنع عن التسويق والإدارة." },
+      { q: "يناير (أدنى) 1,000 ساعة بتكلفة 15,000 ج، أبريل (أعلى) 4,000 ساعة بتكلفة 45,000 ج. معدل التغير (ب) يساوي:", options: ["5 ج/ساعة", "10 ج/ساعة", "15 ج/ساعة", "20 ج/ساعة"], answer: 1, source: "ملف جميع الجداول / جدول 4", formula: "ب = (أعلى تكلفة − أدنى تكلفة) ÷ (أعلى نشاط − أدنى نشاط)", steps: "(45,000 − 15,000) ÷ (4,000 − 1,000) = 30,000 ÷ 3,000 = 10 ج/ساعة." },
+      { q: "في نفس مسألة أبريل/يناير، إجمالي التكاليف المتوقعة عند 5,000 ساعة يساوي:", options: ["45,000 ج", "50,000 ج", "55,000 ج", "60,000 ج"], answer: 2, source: "ملف جميع الجداول / جدول 4", formula: "ص = أ + ب س", steps: "أ = 45,000 − (4,000×10) = 5,000 ج.<br>عند 5,000 ساعة: 5,000 + (10×5,000) = 55,000 ج." },
+      { q: "النظرية التي تعالج عيوب النظريات الأخرى وتعتمد على الطاقة القصوى والفعلية هي:", options: ["الكلية", "المباشرة", "المتغيرة", "المستغلة"], answer: 3, source: "الفصل الثالث / نظريات التحميل", formula: "نسبة الاستغلال = الفعلية ÷ القصوى", steps: "تفصل الثابتة المستغلة عن غير المستغلة." },
+      { q: "مباشرة 80,000 ج، غ.م 160,000 ج (منها 100,000 متغيرة)، قصوى 10,000 وحدة، مستغلة 80%. إجمالي التكاليف في النظرية «المستغلة»:", options: ["180,000 ج", "220,000 ج", "228,000 ج", "240,000 ج"], answer: 2, source: "الفصل الثالث / التمرين الثاني", formula: "مباشرة + غ.م متغيرة + (ثابتة × نسبة الاستغلال)", steps: "الثابتة = 60,000 ج. 80,000 + 100,000 + (60,000 × 80%) = 228,000 ج." },
+      { q: "تام أول المدة 3,000 وحدة، إنتاج خلال الفترة 10,000 وحدة، تام آخر 1,000 وحدة. كمية المبيعات تساوي:", options: ["11,000 وحدة", "12,000 وحدة", "13,000 وحدة", "14,000 وحدة"], answer: 1, source: "الفصل الثالث / معادلة المبيعات", formula: "المبيعات = أول + إنتاج الفترة − آخر", steps: "3,000 + 10,000 − 1,000 = 12,000 وحدة." },
+      { q: "في نفس التمرين (مبيعات 12,000 × 50 ج، تكلفة متغيرة 380,000 ج، ثابتة وإدارية 150,000 ج). صافي الربح يساوي:", options: ["220,000 ج", "100,000 ج", "70,000 ج", "90,000 ج"], answer: 2, source: "الفصل الثالث / التمرين الأول", formula: "صافي الربح = (إيراد − متغيرة) − (ثابتة + إدارية)", steps: "إيراد = 600,000 ج | مجمل حدّي = 600,000 − 380,000 = 220,000 ج | صافي = 220,000 − 150,000 = 70,000 ج." },
+      { q: "عند تحويل 50 وحدة من أمر (55) إلى أمر (56) تُسجل في دفتر أستاذ المخازن:", options: ["وارد", "منصرف", "رصيد", "لا يتم التسجيل"], answer: 3, source: "الفصل الرابع / كارتة الصنف", formula: "المحول بين الأوامر حركة داخلية لا تمر بالمخزن", steps: "لذلك لا يُسجل في دفتر أستاذ المخازن نهائياً." },
+      { q: "رصيد أول 400 وحدة × 3.5 ج (1,400)، وارد 300 × 4.5 ج (1,350)، وارد 200 × 4.25 ج (850). المتوسط المتحرك بعد الوارد الثاني:", options: ["3.93 ج", "4.00 ج", "4.25 ج", "4.50 ج"], answer: 1, source: "دليل الإنقاذ / مثال المتوسط المتحرك", formula: "إجمالي القيمة ÷ إجمالي الكمية", steps: "القيمة = 1,400 + 1,350 + 850 = 3,600 ج | الكمية = 900 وحدة | المتوسط = 3,600 ÷ 900 = 4.00 ج." },
+      { q: "أجر نقدي 1,380 ج، مزايا عينية 260 (يتحمل العامل 100)، تأمين 300 (يتحمل العامل 90). إجمالي الأجر (حصة المنشأة):", options: ["1,940 ج", "1,750 ج", "1,640 ج", "1,380 ج"], answer: 1, source: "دليل الإنقاذ / مثال الأجور", formula: "حصة المنشأة = النقدي + صافي المزايا + صافي التأمين", steps: "1,380 + (260 − 100) + (300 − 90) = 1,380 + 160 + 210 = 1,750 ج." },
+      { q: "في نفس المثال (ساعات فعلية 200 + ضياع مسموح 40 + غياب مقبول 10 = 250 ساعة). معدل أجر الساعة يساوي:", options: ["6 ج/ساعة", "7 ج/ساعة", "8 ج/ساعة", "10 ج/ساعة"], answer: 1, source: "دليل الإنقاذ / معدل أجر الساعة", formula: "معدل الساعة = إجمالي الأجر ÷ الساعات المعتمدة", steps: "1,750 ÷ 250 = 7 ج/ساعة." },
+      { q: "عامل عمل 60 ساعة (الرسمي 48) بمعدل 20 ج وعلاوة إضافي 40% بناءً على طلب عميل. علاوة الإضافي تساوي:", options: ["96 ج", "120 ج", "240 ج", "48 ج"], answer: 0, source: "الفصل الخامس / التمرين الثاني", formula: "علاوة الإضافي = ساعات إضافية × معدل الأجر × نسبة العلاوة", steps: "الساعات الإضافية = 60 − 48 = 12 ساعة.<br>العلاوة = 12 × 20 × 40% = 96 ج (تُحمل مباشرة على طلب العميل)." },
+      { q: "إجمالي ت.غ.م لمركز الصيانة 50,000 ج يُوزع بساعات تشغيل الآلات (س: 20,000، ص: 30,000). نصيب مركز (س):", options: ["10,000 ج", "20,000 ج", "30,000 ج", "40,000 ج"], answer: 1, source: "ملخص الجداول / التوزيع الانفرادي", formula: "النسبة 20:30 = 2:3 (مجموع الأجزاء = 5)", steps: "50,000 × (2 ÷ 5) = 20,000 ج لمركز س، و30,000 ج لمركز ص." },
+      { q: "نشاط المناولة 25,000 ج (500 مرة نقل). نصيب المنتج (س) الذي استهلك 400 مرة نقل:", options: ["15,000 ج", "20,000 ج", "25,000 ج", "5,000 ج"], answer: 1, source: "الفصل السابع / التطبيق الثالث (ABC)", formula: "معدل النشاط = 25,000 ÷ 500 = 50 ج/مرة", steps: "نصيب س = 400 × 50 = 20,000 ج." },
+      { q: "المرحلة الأولى: إجمالي التكاليف 62,000 ج (مواد 30,000 / متجانس 5,000 | أجور 20,000 / 4,000 | غ.م 12,000 / 4,000). تكلفة الوحدة التامة:", options: ["12 ج", "14 ج", "15 ج", "19 ج"], answer: 1, source: "ملخص الجداول / المرحلة الأولى", formula: "تكلفة الوحدة = مواد + أجور + غ.م", steps: "(30,000÷5,000=6) + (20,000÷4,000=5) + (12,000÷4,000=3) = 14 ج/وحدة." },
+      { q: "أمر إنتاجي (أ): مواد 60,000، أجور 40,000، ساعات آلات 10,000، معدل التحميل 3 ج/ساعة. التكاليف المحتسبة:", options: ["100,000 ج", "120,000 ج", "130,000 ج", "140,000 ج"], answer: 2, source: "الفصل التاسع / التمرين الثاني", formula: "المحتسبة = مباشرة + ت.غ.م المحملة", steps: "60,000 + 40,000 + (10,000×3) = 130,000 ج." },
+      { q: "في عقود المقاولات: قيمة تعاقدية 6,000,000 ج، نسبة المعتمدة 70%، تكلفة المعتمدة 3,850,000 ج. ربح المقاولة للسنة الأولى:", options: ["350,000 ج", "450,000 ج", "500,000 ج", "280,000 ج"], answer: 0, source: "الفصل العاشر / تمرين المقاولات", formula: "ربح المقاولة = قيمة الأعمال المعتمدة − تكلفتها", steps: "قيمة المعتمدة = 6,000,000 × 70% = 4,200,000 ج | الربح = 4,200,000 − 3,850,000 = 350,000 ج." },
+      { q: "في نفس تمرين المقاولات، احتياطي طوارئ (مخصص) بنسبة 20% من ربح المقاولة يساوي:", options: ["70,000 ج", "80,000 ج", "100,000 ج", "280,000 ج"], answer: 0, source: "الفصل العاشر / تمرين المقاولات", formula: "الاحتياطي = الربح × نسبة الاحتياطي", steps: "350,000 × 20% = 70,000 ج | والأرباح الموزعة = 280,000 ج." }
+    ];
+
+    // GAME 3: Millionaire (12 progressive levels)
+    const MILLIONAIRE_QUESTIONS = [
+      { q: "المستوى 1: ما هو الفرق الأساسي بين «المصروف» و«التكلفة غير المستنفذة»؟", options: ["المصروف حقق إيراداً، وغير المستنفذة أصل متداول", "المصروف أصل ثابت، وغير المستنفذة خسارة", "لا يوجد فرق بينهما", "المصروف لا يظهر في القوائم"], answer: 0, hint: "الأصل المتداول هو الجزء الباقي من البضاعة آخر المدة.", source: "الفصل الأول", formula: "إجمالي التكاليف = مستنفذة + غير مستنفذة (أصل)", steps: "المصروف يُقابل إيرادات الفترة، بينما غير المستنفذة تُرحّل كأصل لمنافع مستقبلية." },
+      { q: "المستوى 2: وفقاً للتبويب النوعي، تُصنف عناصر التكاليف إلى:", options: ["مباشرة وغير مباشرة", "ثابتة ومتغيرة", "مواد وأجور وخدمات أخرى", "صناعية وتسويقية وإدارية"], answer: 2, hint: "النوعي يركز على طبيعة العنصر نفسه.", source: "الفصل الثاني", formula: "النوعي = مواد / أجور / أخرى", steps: "الوظيفي = صناعية/تسويقية/إدارية، وحجم النشاط = ثابتة/متغيرة." },
+      { q: "المستوى 3: عند إعداد كارتة الصنف، أي من العمليات التالية لا تُسجل نهائياً؟", options: ["مرتجع للمخازن", "عجز عند الجرد", "فائض عند الجرد", "المحول بين أوامر الإنتاج"], answer: 3, hint: "حركة داخلية لم تمر بالمخزن.", source: "الفصل الرابع", formula: "المحول بين الأوامر = لا يُسجل في دفتر أستاذ المخازن", steps: "المرتجع والفائض = وارد، العجز = منصرف." },
+      { q: "المستوى 4: في طريقة «هالسي» (Halsey)، نسبة مشاركة العامل في الوقت الموفر هي:", options: ["25%", "50%", "75%", "100%"], answer: 1, hint: "نصف الوقت الموفر!", source: "الفصل الخامس", formula: "مكافأة هالسي = الوقت الموفر × 50% × معدل الأجر", steps: "هالسي يمنح العامل 50% من قيمة الوفر." },
+      { q: "المستوى 5: يُوزع إهلاك الآلات في كشف التوزيع الانفرادي على أساس:", options: ["المساحة", "أذون الصرف", "قيمة الآلات", "عدد العمال"], answer: 2, hint: "الإهلاك مرتبط بتكلفة الأصل نفسه.", source: "الفصل السادس", formula: "الإيجار ← المساحة | الإهلاك ← قيمة الآلات | التخزين ← أذون الصرف", steps: "في الكشكول: إهلاك 50,000 ج وُزع بنسبة 300,000:200,000 (3:2)." },
+      { q: "المستوى 6: النظرية التي تُدرج التكاليف الصناعية المباشرة فقط في قائمة التكاليف هي:", options: ["الكلية", "المباشرة", "المتغيرة", "المستغلة"], answer: 1, hint: "اسمها يدل عليها مباشرة!", source: "الفصل الثالث", formula: "قائمة التكاليف المباشرة: غير المباشرة = صفر", steps: "تُرحل كل التكاليف غير المباشرة لقائمة الدخل." },
+      { q: "المستوى 7: وقت معياري 10 ساعات، فعلي 8 ساعات، معدل الأجر 20 ج. مكافأة «روان» (Rowan) تساوي:", options: ["20 ج", "32 ج", "40 ج", "16 ج"], answer: 1, hint: "(الوفر ÷ المعياري) × الفعلي × المعدل.", source: "الفصل الخامس / التمرين الأول", formula: "(2 ÷ 10) × 8 × 20", steps: "0.2 × 160 = 32 ج." },
+      { q: "المستوى 8: في جدول التوزيع الانفرادي بالكشكول، معدل تحميل مركز (ص) = 139,000 ج ÷ 20,000 ساعة =", options: ["6.95 ج/ساعة", "16.4 ج/ساعة", "5.5 ج/ساعة", "10.0 ج/ساعة"], answer: 0, hint: "اقسم 139 على 20.", source: "ملخص الجداول / صفحة 1", formula: "معدل التحميل = إجمالي المركز ÷ ساعات العمل المباشر", steps: "139,000 ÷ 20,000 = 6.95 ج لكل ساعة." },
+      { q: "المستوى 9: في المرحلة الثانية بالكشكول: استلمت 10,000 وحدة، تامة 8,000، تحت التشغيل 2,000 (أجور 50%). الإجمالي المتجانس للأجور:", options: ["8,000", "9,000", "10,000", "11,000"], answer: 1, hint: "8,000 + نصف الـ 2,000.", source: "ملخص الجداول / صفحة 3", formula: "المتجانس = التامة + (تحت التشغيل × 50%)", steps: "8,000 + 1,000 = 9,000 وحدة." },
+      { q: "المستوى 10: إذا كانت التكاليف الكلية للمرحلة الثانية 182,000 ج، وتكلفة الوحدة التامة 19 ج، فإن تكلفة الـ 8,000 وحدة التامة هي:", options: ["140,000 ج", "152,000 ج", "160,000 ج", "182,000 ج"], answer: 1, hint: "اضرب 8,000 × 19.", source: "ملخص الجداول / صفحة 3", formula: "تكلفة التام المحول = 8,000 × 19", steps: "8,000 × 19 = 152,000 ج (وتحت التشغيل = 30,000 ج)." },
+      { q: "المستوى 11: في التالف: بدء التشغيل 10,000 وحدة، تامة 8,000، تحت التشغيل آخر 1,500، نسبة المسموح 4%. التالف «غير الطبيعي» يساوي:", options: ["100 وحدة", "200 وحدة", "400 وحدة", "500 وحدة"], answer: 0, hint: "إجمالي التالف = 500، الطبيعي = 4% من 10,000.", source: "الفصل الثامن / التمرين الرابع", formula: "غير الطبيعي = إجمالي التالف − التالف الطبيعي", steps: "الإجمالي = 500 | الطبيعي = 10,000×4% = 400 | غير الطبيعي = 100 وحدة." },
+      { q: "المستوى 12 (سؤال الامتياز!): في عقود المقاولات: تكلفة السنة الأولى 4,000,000، غير تامة 100,000، تامة غير معتمدة 50,000. تكلفة التامة «المعتمدة»:", options: ["4,000,000 ج", "3,900,000 ج", "3,850,000 ج", "3,800,000 ج"], answer: 2, hint: "اطرح غير التامة ثم غير المعتمدة.", source: "الفصل العاشر / تمرين المقاولات", formula: "المعتمدة = التكلفة الكلية − غير التامة − غير المعتمدة", steps: "4,000,000 − 100,000 − 50,000 = 3,850,000 ج." }
+    ];
+
+    // GAME 4: Rapid-Fire Classification (18 items)
+    const CLASSIFY_QUESTIONS = [
+      { q: "«مواد خام صافي (120,000 ج)» — ما هو تبويبها حسب علاقتها بوحدة المنتج؟", options: ["مباشرة", "غير مباشرة", "ثابتة", "إدارية"], answer: 0, source: "ملف جميع الجداول / جدول 3", formula: "المواد الخام الأساسية تتبع المنتج مباشرة", steps: "مواد / صناعية / متغيرة / مباشرة." },
+      { q: "«أجور عمال الإنتاج (80,000 ج)» — ما هو تبويبها الوظيفي؟", options: ["صناعية", "تسويقية", "إدارية", "أصل"], answer: 0, source: "ملف جميع الجداول / جدول 3", formula: "كل ما يخص المصنع وخط الإنتاج = صناعية", steps: "أجور / صناعية / متغيرة / مباشرة." },
+      { q: "«زيوت وشحومات (30,000 ج)» — ما هو تبويبها حسب علاقتها بوحدة المنتج؟", options: ["مباشرة", "غير مباشرة", "تسويقية", "إدارية"], answer: 1, source: "ملف جميع الجداول / جدول 3", formula: "تخدم كل الآلات والمنتجات معاً = غير مباشرة", steps: "مواد / صناعية / متغيرة / غير مباشرة." },
+      { q: "«مواد تعبئة وتغليف على خط الإنتاج (38,000 ج)» — ما هو تبويبها الوظيفي؟", options: ["صناعية", "تسويقية", "إدارية", "خسارة"], answer: 0, source: "ملف جميع الجداول / جدول 3", formula: "على خط الإنتاج = صناعية (وفي معارض البيع = تسويقية)", steps: "مواد / صناعية / متغيرة / مباشرة." },
+      { q: "«مواد تعبئة وتغليف في معارض البيع (52,000 ج)» — ما هو تبويبها الوظيفي؟", options: ["صناعية", "تسويقية", "إدارية", "غير مستنفذة"], answer: 1, source: "ملف جميع الجداول / جدول 3", formula: "في معارض البيع = لخدمة المبيعات ← تسويقية", steps: "فخ الدكتور الشهير!" },
+      { q: "«أجور ملاحظي ومشرفي الإنتاج (20,000 ج)» — ما هو تبويبها حسب حجم الإنتاج؟", options: ["متغيرة", "ثابتة", "مباشرة", "تسويقية"], answer: 1, source: "ملف جميع الجداول / جدول 3", formula: "مرتب المشرف لا يتغير بتغير عدد الوحدات = ثابت", steps: "أجور / صناعية / ثابتة / غير مباشرة." },
+      { q: "«عمولة مندوبي المبيعات (18,000 ج)» — ما هو تبويبها حسب حجم الإنتاج؟", options: ["متغيرة", "ثابتة", "إدارية", "صناعية"], answer: 0, source: "ملف جميع الجداول / جدول 3", formula: "تزيد بزيادة المبيعات = متغيرة", steps: "أجور / تسويقية / متغيرة / مباشرة." },
+      { q: "«قطع غيار (25,000 ج)» — ما هو تبويبها النوعي؟", options: ["مواد", "أجور", "خدمات أخرى", "إدارية"], answer: 0, source: "ملف جميع الجداول / جدول 3", formula: "شيء ملموس يُخزن ويُصرف = مواد", steps: "مواد / صناعية / متغيرة / غير مباشرة." },
+      { q: "«إهلاك الآلات (8,000 ج)» — ما هو تبويبها النوعي؟", options: ["مواد", "أجور", "خدمات أخرى", "مباشرة"], answer: 2, source: "ملف جميع الجداول / جدول 3", formula: "الإهلاك والتأمين والإيجار = خدمات أخرى", steps: "أخرى / صناعية / ثابتة / غير مباشرة." },
+      { q: "«التأمين على الآلات (7,000 ج)» — ما هو تبويبها حسب حجم الإنتاج؟", options: ["متغيرة", "ثابتة", "مباشرة", "تسويقية"], answer: 1, source: "ملف جميع الجداول / جدول 3", formula: "قسط التأمين السنوي لا يتغير مع الإنتاج = ثابت", steps: "أخرى / صناعية / ثابتة / غير مباشرة." },
+      { q: "«إيجار معارض البيع (10,000 ج)» — ما هو تبويبها الوظيفي؟", options: ["صناعية", "تسويقية", "إدارية", "متغيرة"], answer: 1, source: "ملف جميع الجداول / جدول 3", formula: "معارض البيع = تسويقية", steps: "أخرى / تسويقية / ثابتة / غير مباشرة." },
+      { q: "«إيجار المصنع (5,000 ج)» — ما هو تبويبها الوظيفي؟", options: ["صناعية", "تسويقية", "إدارية", "مباشرة"], answer: 0, source: "ملف جميع الجداول / جدول 3", formula: "المصنع = صناعية", steps: "أخرى / صناعية / ثابتة / غير مباشرة." },
+      { q: "«مرتبات الإدارة (85,000 ج)» — ما هو تبويبها الوظيفي؟", options: ["صناعية", "تسويقية", "إدارية", "متغيرة"], answer: 2, source: "ملف جميع الجداول / جدول 3", formula: "مرتبات الإدارة العامة = إدارية", steps: "أجور / إدارية / ثابتة / غير مباشرة." },
+      { q: "«أدوات كتابية للإدارة (15,000 ج)» — ما هو تبويبها النوعي؟", options: ["مواد", "أجور", "خدمات أخرى", "مباشرة"], answer: 0, source: "ملف جميع الجداول / جدول 3", formula: "الأدوات الكتابية أشياء ملموسة = مواد", steps: "مواد / إدارية / ثابتة / غير مباشرة." },
+      { q: "«مكافأة عمال الإنتاج (22,000 ج)» — ما هو تبويبها النوعي؟", options: ["مواد", "أجور", "خدمات أخرى", "تسويقية"], answer: 1, source: "ملف جميع الجداول / جدول 3", formula: "مقابل جهد بشري = أجور", steps: "أجور / صناعية / متغيرة / مباشرة." },
+      { q: "«قوى محركة (6,000 ج)» — ما هو تبويبها حسب حجم الإنتاج؟", options: ["متغيرة", "ثابتة", "إدارية", "مباشرة"], answer: 0, source: "ملف جميع الجداول / جدول 3", formula: "تزيد مع تشغيل الآلات = متغيرة غير مباشرة", steps: "أخرى / صناعية / متغيرة / غير مباشرة." },
+      { q: "«كهرباء خطوط الإنتاج (4,000 ج)» — ما هو تبويبها النوعي؟", options: ["مواد", "أجور", "خدمات أخرى", "ثابتة"], answer: 2, source: "ملف جميع الجداول / جدول 3", formula: "الكهرباء والوقود = خدمات أخرى", steps: "أخرى / صناعية / متغيرة / غير مباشرة." },
+      { q: "«إهلاك مبنى الإدارة (2,000 ج)» — ما هو تبويبها الوظيفي؟", options: ["صناعية", "تسويقية", "إدارية", "متغيرة"], answer: 2, source: "ملف جميع الجداول / جدول 3", formula: "مبنى الإدارة = إدارية", steps: "أخرى / إدارية / ثابتة / غير مباشرة." }
+    ];
+
+    // GAME 5: Timed Calculation Challenge (30s per question, 15 problems)
+    const CALC_QUESTIONS = [
+      { q: "أعلى نشاط 15,000 ساعة (50,000 ج)، أدنى 10,000 ساعة (35,000 ج). معدل التغير (ب) =", options: ["2 ج/ساعة", "3 ج/ساعة", "4 ج/ساعة", "5 ج/ساعة"], answer: 1, source: "دليل الإنقاذ / النوع 2", formula: "ب = (50,000 − 35,000) ÷ (15,000 − 10,000)", steps: "15,000 ÷ 5,000 = 3 ج/ساعة." },
+      { q: "في نفس المسألة (ب = 3 ج/ساعة)، التكلفة الثابتة (أ) =", options: ["3,000 ج", "5,000 ج", "10,000 ج", "15,000 ج"], answer: 1, source: "دليل الإنقاذ / النوع 2", formula: "أ = 50,000 − (15,000 × 3)", steps: "50,000 − 45,000 = 5,000 ج." },
+      { q: "عند 12,000 ساعة (أ=5,000، ب=3)، إجمالي التكلفة =", options: ["36,000 ج", "41,000 ج", "45,000 ج", "50,000 ج"], answer: 1, source: "دليل الإنقاذ / النوع 2", formula: "ص = أ + ب س", steps: "5,000 + (3 × 12,000) = 41,000 ج." },
+      { q: "وقت معياري 20، فعلي 16، أجر 10 ج. مكافأة «هالسي» =", options: ["16 ج", "20 ج", "32 ج", "40 ج"], answer: 1, source: "ملف جميع الجداول / جدول 6", formula: "الموفر × 50% × 10", steps: "4 × 0.5 × 10 = 20 ج." },
+      { q: "في نفس المسألة، إجمالي الأجر المستحق في «هالسي» =", options: ["160 ج", "180 ج", "192 ج", "200 ج"], answer: 1, source: "ملف جميع الجداول / جدول 6", formula: "(الفعلي × المعدل) + المكافأة", steps: "160 + 20 = 180 ج." },
+      { q: "في نفس المسألة، مكافأة «روان» =", options: ["20 ج", "25 ج", "32 ج", "40 ج"], answer: 2, source: "ملف جميع الجداول / جدول 6", formula: "(الموفر ÷ المعياري) × الفعلي × المعدل", steps: "(4 ÷ 20) × 16 × 10 = 32 ج." },
+      { q: "طاقة قصوى 100,000 وحدة، فعلية 80,000 وحدة. نسبة الاستغلال =", options: ["60%", "75%", "80%", "90%"], answer: 2, source: "دليل الإنقاذ / النوع 6", formula: "الفعلية ÷ القصوى", steps: "80,000 ÷ 100,000 = 80%." },
+      { q: "مركز س: إجمالي ت.غ.م = 164,000 ج، ساعات العمل المباشر = 10,000. معدل التحميل =", options: ["6.95 ج/ساعة", "10.4 ج/ساعة", "16.4 ج/ساعة", "19.0 ج/ساعة"], answer: 2, source: "ملخص الجداول / صفحة 1", formula: "164,000 ÷ 10,000", steps: "16.4 ج/ساعة عمل مباشر." },
+      { q: "مركز ص: إجمالي ت.غ.م = 139,000 ج، ساعات العمل المباشر = 20,000. معدل التحميل =", options: ["6.95 ج/ساعة", "7.50 ج/ساعة", "13.9 ج/ساعة", "16.4 ج/ساعة"], answer: 0, source: "ملخص الجداول / صفحة 1", formula: "139,000 ÷ 20,000", steps: "6.95 ج/ساعة عمل مباشر." },
+      { q: "شراء 2,000 وحدة بـ 8 ج + مصاريف نقل 25%. سعر الوحدة الفعلي =", options: ["8 ج", "9 ج", "10 ج", "12 ج"], answer: 2, source: "الفصل الرابع / التطبيق الثاني", formula: "8 + (8 × 25%)", steps: "8 + 2 = 10 ج/وحدة." },
+      { q: "إجمالي ت.غ.م للتخزين 60,000 ج تُوزع بأذون الصرف (س:40، ص:20). نصيب س =", options: ["20,000 ج", "30,000 ج", "40,000 ج", "50,000 ج"], answer: 2, source: "ملخص الجداول / صفحة 1", formula: "60,000 × (40 ÷ 60)", steps: "40,000 ج لمركز س، و20,000 ج لمركز ص." },
+      { q: "تام أول 3,000، إنتاج الفترة 10,000، تام آخر 1,000. المبيعات =", options: ["11,000", "12,000", "13,000", "14,000"], answer: 1, source: "الفصل الثالث", formula: "أول + إنتاج − آخر", steps: "3,000 + 10,000 − 1,000 = 12,000 وحدة." },
+      { q: "المرحلة 1: 10,000 وحدة (تامة 8,000، تحت التشغيل 2,000: مواد 60%، أجور 50%، غ.م 30%). المتجانس للـ غ.م =", options: ["8,000", "8,600", "9,000", "9,200"], answer: 1, source: "ملخص الجداول / صفحة 1", formula: "8,000 + (2,000 × 30%)", steps: "8,000 + 600 = 8,600 وحدة." },
+      { q: "نشاط صيانة الآلات 35,000 ج، ساعات الآلات 70,000 ساعة. معدل التحميل =", options: ["0.5 ج/ساعة", "1.0 ج/ساعة", "2.0 ج/ساعة", "5.0 ج/ساعة"], answer: 0, source: "الفصل السابع / التطبيق الثالث", formula: "35,000 ÷ 70,000", steps: "0.5 ج لكل ساعة آلة." },
+      { q: "أجر الأسبوع 48 ساعة، عامل عمل 70 ساعة × 15 ج وعلاوة 40%. علاوة الإضافي =", options: ["96 ج", "132 ج", "150 ج", "180 ج"], answer: 1, source: "الفصل الخامس / التمرين الثاني", formula: "22 × 15 × 40%", steps: "الإضافي = 70 − 48 = 22 ساعة ← العلاوة = 132 ج." }
+    ];
+
+    // GAME 6: Trap Hunter (12 tricky scenarios)
+    const TRAPS_QUESTIONS = [
+      { q: "فخ! منصرف للتشغيل 125,000 ج، وباقي بعنبر التشغيل 5,000 ج آخر الفترة. التكلفة الفعلية للمواد:", options: ["130,000 ج", "125,000 ج", "120,000 ج", "5,000 ج"], answer: 2, source: "دليل الإنقاذ / فخاخ الدكتور #2", formula: "الفعلية = المنصرفة − الباقية بعنبر التشغيل", steps: "صرف الخام لا يُعد تكلفة إلا إذا استُخدم فعلاً: 125,000 − 5,000 = 120,000 ج." },
+      { q: "فخ! مواد منصرفة 1,000 ج فيها تالف 100 ج (30 ج طبيعي + 70 ج سوء تخزين). تكلفة المواد المحملة على الإنتاج:", options: ["900 ج", "930 ج", "1,000 ج", "970 ج"], answer: 1, source: "دليل الإنقاذ / فخاخ الدكتور #3", formula: "السليمة + التالف الطبيعي فقط", steps: "900 + 30 = 930 ج. أما الـ 70 ج غير الطبيعي فتعتبر خسارة." },
+      { q: "فخ! مواد تعبئة وتغليف في «معارض البيع» تُصنف وظيفياً كـ:", options: ["صناعية", "تسويقية", "إدارية", "رأسمالية"], answer: 1, source: "دليل الإنقاذ / فخاخ الدكتور #1", formula: "على خط الإنتاج = صناعية | في معارض البيع = تسويقية", steps: "مكان الاستخدام هو اللي بيحدد الوظيفة!" },
+      { q: "فخ! في FIFO: صُرف 600 وحدة (200 بـ 5 ج + 400 بـ 4.5 ج)، ورجع للمخزن 100 وحدة. تتسعر المرتجعة بكام؟", options: ["5.0 ج", "4.5 ج", "4.75 ج", "لا تُسعر"], answer: 1, source: "دليل الإنقاذ / فخاخ الدكتور #6", formula: "ما يُصرف أولاً يُستخدم أولاً", steps: "الـ 200 الأقدم استُخدمت أولاً، إذن المرتجع من السعر الأحدث (4.5 ج)." },
+      { q: "فخ! عند اختيار أعلى وأدنى نقطة في فصل التكاليف المختلطة، نختار على أساس عمود:", options: ["التكلفة (ص)", "حجم النشاط (س)", "المتوسط", "أي عمود"], answer: 1, source: "دليل الإنقاذ / روشتة اللجنة #2", formula: "عينك دائماً على حجم النشاط (س) مش التكلفة (ص)", steps: "اختيار النقطتين يتم حسب أكبر وأصغر نشاط (ساعات/وحدات)." },
+      { q: "فخ! تكلفة الوحدة التامة العام الماضي 100 ج (منها 70 ج متغير). يُقيّم مخزون أول المدة في النظرية «المتغيرة» بـ:", options: ["100 ج", "70 ج", "30 ج", "صفر"], answer: 1, source: "دليل الإنقاذ / فخاخ الدكتور #4", formula: "في المتغيرة يُقيّم المخزون بالجزء المتغير فقط", steps: "لأن الجزء الثابت (30 ج) يخص الفترة السابقة فقط." },
+      { q: "فخ! تحويل 100 وحدة من أمر (101) إلى أمر (102) في كارتة المخزن:", options: ["يُسجل وارد", "يُسجل منصرف", "يُخصم من الرصيد", "لا يُسجل نهائياً"], answer: 3, source: "دليل الإنقاذ / فخاخ الدكتور #5", formula: "حركة داخلية على خطوط الإنتاج", steps: "اشطب عليه ولا تسجله في دفتر أستاذ المخازن أبداً." },
+      { q: "فخ! عامل أنتج 100 وحدة تامة منها 10 وحدات معيبة بمعدل أجر 5 ج/وحدة. الأجر المستحق:", options: ["500 ج", "450 ج", "550 ج", "50 ج"], answer: 1, source: "دليل الإنقاذ / روشتة اللجنة #1", formula: "الوحدات التامة الجيدة فقط × معدل الوحدة", steps: "(100 − 10) × 5 = 90 × 5 = 450 ج." },
+      { q: "فخ! طالب الحل بالنظرية «الكلية» أو «المتغيرة» وأعطاك في المسألة نسبة الطاقة المستغلة 80%. تعمل بيها إيه؟", options: ["نضربها في الثابتة", "نضربها في المتغيرة", "نتجاهلها تماماً", "نقسم عليها"], answer: 2, source: "دليل الإنقاذ / روشتة اللجنة #5", formula: "نسبة الاستغلال تُستخدم في النظرية «المستغلة» فقط", steps: "تُعتبر مشتت في الكلية والمتغيرة والمباشرة." },
+      { q: "فخ! في طريقة «المتوسط المتحرك»، متى يُحسب المتوسط الجديد؟", options: ["عند كل وارد ومنصرف", "بعد كل عملية وارد فقط", "بعد كل عملية منصرف فقط", "آخر الشهر"], answer: 1, source: "دليل الإنقاذ / جدول القوانين #3", formula: "الوارد هو الذي يغير متوسط السعر", steps: "المنصرف يُسعر بالمتوسط الحالي دون إعادة حسابه." },
+      { q: "فخ! في قانون مكافأة «روان»، ما هو المقام الصحيح؟", options: ["الزمن الفعلي", "الزمن المعياري", "ساعات الوفر", "معدل الأجر"], answer: 1, source: "دليل الإنقاذ / جدول القوانين #8", formula: "(ساعات الوفر ÷ الزمن المعياري) × الفعلي × المعدل", steps: "القسمة على الزمن الفعلي هي أشهر فخ في مسائل الحوافز." },
+      { q: "فخ! في المرحلة الثانية، إذا لم يذكر نسبة إتمام التكلفة المستلمة لوحدات تحت التشغيل آخر الفترة، فهي:", options: ["0%", "50%", "نفس نسبة المواد", "100% دائماً"], answer: 3, source: "دليل الإنقاذ / فخاخ الدكتور #8", formula: "التكلفة المستلمة دائماً 100%", steps: "لأنها اكتملت في المرحلة الأولى قبل تحويلها." }
+    ];
+
+    // GAME 7: Matching Pairs (3 rounds)
+    const MATCH_ROUNDS = [
+      {
+        title: "الجولة 1: مفاتيح توزيع التكاليف العامة",
+        source: "ملخص الجداول / صفحة 1",
+        formula: "كل تكلفة عامة تُوزع على الأساس المسبب لها",
+        steps: "الإيجار ← المساحة | القوى المحركة والصيانة ← ساعات الآلات | إهلاك الآلات ← قيمة الآلات | التخزين ← أذون الصرف | شئون العاملين ← عدد العمال.",
+        pairs: [
+          { left: "تكلفة الإيجار", right: "المساحة" },
+          { left: "القوى المحركة والصيانة", right: "ساعات تشغيل الآلات" },
+          { left: "إهلاك الآلات", right: "قيمة الآلات" },
+          { left: "مركز التخزين", right: "أذون الصرف" },
+          { left: "شئون العاملين", right: "عدد العمال" }
+        ]
+      },
+      {
+        title: "الجولة 2: المفاهيم الخمسة الأساسية",
+        source: "الفصل الأول / جدول المفاهيم",
+        formula: "المستنفذة = مصروف + ضياع + خسارة",
+        steps: "تم التمييز بناءً على تحقيق الإيراد وإمكانية التجنب.",
+        pairs: [
+          { left: "المصروف", right: "مستنفذة حققت إيراداً" },
+          { left: "الضياع (التالف)", right: "إهمال يمكن تجنبه" },
+          { left: "الخسارة", right: "ظرف طارئ لا يمكن تجنبه" },
+          { left: "التكلفة غير المستنفذة", right: "أصل متداول (بضاعة آخر)" },
+          { left: "إجمالي التكاليف", right: "كل ما أُنفق لمنفعة" }
+        ]
+      },
+      {
+        title: "الجولة 3: نظريات التحميل الأربع",
+        source: "ملف جميع الجداول / جدول 8",
+        formula: "تختلف النظريات فيما يُحمّل على الإنتاج مقابل ما يُخصم في قائمة الدخل",
+        steps: "كل نظرية لها فلسفة مختلفة في التعامل مع التكاليف الثابتة وغير المباشرة.",
+        pairs: [
+          { left: "النظرية الكلية", right: "تحمّل كل الصناعية (مباشر+ثابت+متغير)" },
+          { left: "النظرية المتغيرة", right: "المباشرة + غير المباشرة المتغيرة فقط" },
+          { left: "النظرية المباشرة", right: "الصناعية المباشرة فقط" },
+          { left: "النظرية المستغلة", right: "المتغيرة + الثابتة المستغلة فقط" }
+        ]
+      }
+    ];
+
+    // GAME 8: Fill in the Blank Formula Builder (10 equations)
+    const FILL_QUESTIONS = [
+      { prompt: "أكمل معادلة فصل التكاليف المختلطة:", equation: "ب = (أعلى تكلفة − أدنى تكلفة) ÷ ( ........ )", options: ["أعلى تكلفة − أدنى تكلفة", "أعلى حجم نشاط − أدنى حجم نشاط", "متوسط حجم النشاط", "إجمالي التكلفة"], answer: 1, source: "الفصل الثاني / أعلى وأدنى نشاط", formula: "ب = فرق التكلفة ÷ فرق النشاط", steps: "ثم نعوض في ص = أ + ب س لإيجاد الجزء الثابت (أ)." },
+      { prompt: "أكمل معادلة كمية المبيعات:", equation: "المبيعات = تام أول + إنتاج الفترة − ( ........ )", options: ["تحت التشغيل أول", "تام آخر الفترة", "التالف الطبيعي", "المبيعات المستهدفة"], answer: 1, source: "الفصل الثالث", formula: "أول + إنتاج الفترة = مبيعات + آخر", steps: "بالتالي المبيعات = أول + إنتاج − آخر." },
+      { prompt: "أكمل معادلة حوافز هالسي (Halsey):", equation: "المكافأة = (الوقت المعياري − الفعلي) × ( ........ ) × معدل الأجر", options: ["25%", "50%", "75%", "100%"], answer: 1, source: "الفصل الخامس", formula: "هالسي = ساعات الوفر × 50% × معدل الأجر", steps: "لا تنسَ ضرب ساعات الوفر في 50%." },
+      { prompt: "أكمل معادلة حوافز روان (Rowan):", equation: "المكافأة = (ساعات الوفر ÷ ........ ) × الفعلي × معدل الأجر", options: ["الزمن الفعلي", "الزمن المعياري", "ساعات الإضافي", "معدل الأجر"], answer: 1, source: "الفصل الخامس", formula: "المقام في روان هو الزمن المعياري", steps: "أكبر فخ هو القسمة على الفعلي بدلاً من المعياري." },
+      { prompt: "أكمل معادلة نسبة الاستغلال:", equation: "نسبة الاستغلال = ( ........ ) ÷ الطاقة الإنتاجية القصوى", options: ["الطاقة المتاحة", "الطاقة الإنتاجية الفعلية", "عدد الوحدات المعيبة", "المبيعات"], answer: 1, source: "الفصل الثالث / المستغلة", formula: "الفعلية ÷ القصوى", steps: "وتُضرب في إجمالي التكاليف الثابتة لإيجاد المستغلة." },
+      { prompt: "أكمل معادلة معدل تحميل مركز الإنتاج:", equation: "معدل التحميل = ( ........ ) ÷ أساس التحميل", options: ["ت.غ.م الخاصة فقط", "إجمالي ت.غ.م بعد توزيع الخدمات", "المواد المباشرة", "الأجور المباشرة"], answer: 1, source: "الفصل السادس", formula: "اجمع الخاصة + العامة + نصيب الخدمات قبل القسمة", steps: "مثل ساعات العمل المباشر أو ساعات الآلات." },
+      { prompt: "أكمل معادلة الأجر على أساس الإنتاج:", equation: "الأجر المستحق = ( ........ ) × معدل أجر الوحدة", options: ["إجمالي الوحدات", "الوحدات التامة الجيدة فقط", "الوحدات المعيبة", "الوحدات تحت التشغيل"], answer: 1, source: "الفصل الخامس", formula: "اطرح الوحدات المعيبة أولاً", steps: "لا يُدفع أجر عن الإنتاج المعيب." },
+      { prompt: "أكمل معادلة خسارة التالف الطبيعي:", equation: "خسارة التالف الطبيعي = تكلفة التالف الطبيعي − ( ........ )", options: ["تكلفة المواد", "القيمة البيعية للتالف الطبيعي", "التالف غير الطبيعي", "الأجور المباشرة"], answer: 1, source: "الفصل الثامن", formula: "التكلفة − القيمة البيعية", steps: "ثمن بيع الخردة أو التالف يخفض الخسارة." },
+      { prompt: "أكمل معادلة ربح المقاولة للسنة الأولى:", equation: "ربح المقاولة = قيمة الأعمال التامة المعتمدة − ( ........ )", options: ["القيمة التعاقدية", "تكلفة الأعمال التامة المعتمدة", "احتياطي الطوارئ", "الأعمال غير التامة"], answer: 1, source: "الفصل العاشر", formula: "الإيراد (القيمة المعتمدة) − تكلفتها", steps: "ثم يُخصم منها احتياطي الطوارئ للوصول للأرباح القابلة للتوزيع." },
+      { prompt: "أكمل معادلة مجمل الربح في النظرية المباشرة:", equation: "مجمل الربح = إيرادات المبيعات − (ت. صناعية مباشرة + ........ )", options: ["ت. إدارية", "ت. تسويقية مباشرة", "ت. ثابتة غير مستغلة", "ت. صناعية غ.م"], answer: 1, source: "الفصل الثالث / المباشرة", formula: "مباشرة فقط في مجمل الربح", steps: "أما غير المباشرة والإدارية فتُطرح للوصول لصافي الربح." }
+    ];
+
+    // GAME 9: Process Costing Arena (10 dedicated questions)
+    const PROCESS_QUESTIONS = [
+      { q: "المرحلة الأولى (الكشكول): بدء 10,000، تامة 8,000، تحت التشغيل 2,000 (مواد 60%، أجور 50%، غ.م 30%). المتجانس للمواد:", options: ["8,600", "9,000", "9,200", "10,000"], answer: 2, source: "ملخص الجداول / صفحة 1", formula: "8,000 + (2,000 × 60%)", steps: "8,000 + 1,200 = 9,200 وحدة." },
+      { q: "في نفس المثال، الإجمالي المتجانس للأجور يساوي:", options: ["8,600", "9,000", "9,200", "10,000"], answer: 1, source: "ملخص الجداول / صفحة 1", formula: "8,000 + (2,000 × 50%)", steps: "8,000 + 1,000 = 9,000 وحدة." },
+      { q: "المرحلة الأولى (تقرير التكاليف): بدء 5,000، تامة 3,000، تحت التشغيل 2,000 (مواد 100%، أجور وغ.م 50%). إجمالي تكلفة الـ 3,000 تامة (تكلفة الوحدة 14 ج):", options: ["36,000 ج", "42,000 ج", "48,000 ج", "62,000 ج"], answer: 1, source: "ملخص الجداول / صفحة 2", formula: "3,000 × 14 ج", steps: "مواد 18,000 + أجور 15,000 + غ.م 9,000 = 42,000 ج." },
+      { q: "في نفس التقرير (إجمالي المرحلة 62,000 ج)، تكلفة وحدات تحت التشغيل آخر الفترة (2,000 فعلي):", options: ["14,000 ج", "20,000 ج", "28,000 ج", "30,000 ج"], answer: 1, source: "ملخص الجداول / صفحة 2", formula: "62,000 − 42,000", steps: "(2,000×6) + (1,000×5) + (1,000×3) = 12,000+5,000+3,000 = 20,000 ج." },
+      { q: "المرحلة الثانية: مستلمة 10,000، تامة 8,000، تحت التشغيل 2,000. ما هو الإجمالي المتجانس للتكلفة «المستلمة»؟", options: ["8,000", "9,000", "10,000", "2,000"], answer: 2, source: "ملخص الجداول / صفحة 3", formula: "المستلمة دائماً 100%", steps: "8,000 + (2,000 × 100%) = 10,000 وحدة." },
+      { q: "في المرحلة الثانية: تكلفة المستلمة 60,000، مواد 50,000، أجور 45,000، غ.م 27,000. تكلفة الوحدة التامة الكلية:", options: ["14 ج", "17 ج", "19 ج", "21 ج"], answer: 2, source: "ملخص الجداول / صفحة 3", formula: "6 + 5 + 5 + 3", steps: "(60,000÷10,000=6) + (50,000÷10,000=5) + (45,000÷9,000=5) + (27,000÷9,000=3) = 19 ج." },
+      { q: "في المرحلة الثانية، تكلفة وحدات تحت التشغيل آخر الفترة (إجمالي المرحلة 182,000 والتام 152,000):", options: ["20,000 ج", "30,000 ج", "38,000 ج", "40,000 ج"], answer: 1, source: "ملخص الجداول / صفحة 3", formula: "182,000 − 152,000", steps: "مستلمة 12,000 + مواد 10,000 + أجور 5,000 + غ.م 3,000 = 30,000 ج." },
+      { q: "شركة مصر (الفصل 8): بدء 10,000، تامة 8,000، تحت التشغيل 2,000 (مواد 80%، أجور وغ.م 60%). المتجانس للمواد:", options: ["8,800", "9,200", "9,600", "10,000"], answer: 2, source: "الفصل الثامن / التمرين الثاني", formula: "8,000 + (2,000 × 80%)", steps: "8,000 + 1,600 = 9,600 وحدة." },
+      { q: "في نفس التمرين (مواد 28,800 ÷ 9,600، أجور 18,400 ÷ 9,200، غ.م 9,200 ÷ 9,200). تكلفة الوحدة التامة:", options: ["5 ج", "6 ج", "7 ج", "8 ج"], answer: 1, source: "الفصل الثامن / التمرين الثاني", formula: "3 + 2 + 1", steps: "3 ج مواد + 2 ج أجور + 1 ج غ.م = 6 ج/وحدة." },
+      { q: "إذا كانت وحدات بدء التشغيل 10,000 وحدة والتامة 8,000 وحدة ولم يُذكر تحت التشغيل آخر، فكم تبلغ؟", options: ["1,000 وحدة", "2,000 وحدة", "3,000 وحدة", "صفر"], answer: 1, source: "دليل الإنقاذ / فخاخ الدكتور #8", formula: "تحت التشغيل آخر = بدء التشغيل − التامة المحولة", steps: "10,000 − 8,000 = 2,000 وحدة." }
+    ];
+
+    // Mixed endless pool
+    const ALL_MIXED_POOL = [...TF_QUESTIONS, ...MCQ_QUESTIONS, ...CLASSIFY_QUESTIONS, ...CALC_QUESTIONS, ...TRAPS_QUESTIONS, ...PROCESS_QUESTIONS];
+
+    // SUBJECTS CONFIG
+    const SUBJECTS = [
+      {
+        id: "cost_accounting",
+        title: "مبادئ محاسبة التكاليف",
+        subtitle: "10 ألعاب تفاعلية • 120+ سؤال تغطي الـ 10 فصول كاملة",
+        icon: "📊",
+        active: true,
+        games: [
+          { id: "tf", icon: "✅", title: "1. صح أم غلط — الماراثون السريع", subtitle: "26 سؤال نظري وعملي تغطي الفصول 1–10", type: "standard", questions: TF_QUESTIONS, tag: "الفصول 1–10" },
+          { id: "mcq", icon: "📝", title: "2. اختيار من متعدد — بنك الأسئلة", subtitle: "25 مسألة وسؤال بأرقام المنهج الحقيقية", type: "standard", questions: MCQ_QUESTIONS, tag: "بنك شامل" },
+          { id: "millionaire", icon: "🏆", title: "3. من سيربح الامتياز؟ (12 مستوى)", subtitle: "مسابقة مراحل + 3 وسائل مساعدة", type: "millionaire", questions: MILLIONAIRE_QUESTIONS, tag: "تحدي المراحل" },
+          { id: "classify", icon: "🗂️", title: "4. صنّفها صح! (التبويب السريع)", subtitle: "18 عنصر تكلفة من الجدول الشامل", type: "standard", questions: CLASSIFY_QUESTIONS, tag: "الفصل الثاني" },
+          { id: "calc", icon: "⏱️", title: "5. تحدي الحسابات والسرعة (30 ث)", subtitle: "15 مسألة حسابية بمؤقت زمني", type: "timed", questions: CALC_QUESTIONS, tag: "مؤقت 30ث" },
+          { id: "traps", icon: "🪤", title: "6. صيد الفخاخ (تريكات الدكتور)", subtitle: "12 موقف امتحاني خادع مع كشف الفخ", type: "standard", questions: TRAPS_QUESTIONS, tag: "فخاخ اللجنة" },
+          { id: "match", icon: "🔗", title: "7. المطابقة الذهنية (وصّل المفهوم)", subtitle: "3 جولات توصيل: التوزيع، المفاهيم، النظريات", type: "match", rounds: MATCH_ROUNDS, tag: "توصيل ذكي" },
+          { id: "fill", icon: "🧩", title: "8. املأ الفراغ في القانون", subtitle: "10 معادلات محاسبية حاسمة", type: "fill", questions: FILL_QUESTIONS, tag: "بناء القوانين" },
+          { id: "process", icon: "🏭", title: "9. ساحة المراحل الإنتاجية", subtitle: "10 أسئلة مخصصة للمرحلة 1 و 2 والتالف", type: "standard", questions: PROCESS_QUESTIONS, tag: "الفصل الثامن" },
+          { id: "mixed", icon: "🎲", title: "10. مراجعة شاملة (خلط كل الألعاب)", subtitle: "20 سؤال عشوائي من كل البنك مع مضاعف نقاط", type: "mixed", questions: ALL_MIXED_POOL, tag: "مضاعف XP" }
+        ],
+        prescription: [
+          { tag: "فخ 1 • الفصل الثاني", front: "فخ «المواد الباقية بعنبر التشغيل»!", back: "اطرح المواد الباقية بعنبر التشغيل من المنصرفة عشان تجيب التكلفة الفعلية المستخدمة في الإنتاج (مثال: 125,000 − 5,000 = 120,000 ج)." },
+          { tag: "فخ 2 • الفصل الثاني", front: "فخ «أعلى وأدنى نقطة» في فصل المختلط!", back: "عينك دائماً على عمود «حجم النشاط (س)» وليس عمود التكلفة (ص)!" },
+          { tag: "فخ 3 • الفصل الثالث", front: "فخ «تقييم مخزون أول وآخر المدة»!", back: "في المتغيرة والمستغلة خد الجزء المتغير/المستغل فقط لمخزون أول المدة، وسعّر آخر المدة بتكلفة وحدة الفترة الحالية." },
+          { tag: "فخ 4 • الفصل الرابع", front: "فخ «المحول بين الأوامر ومصاريف النقل»!", back: "اجمع مصاريف النقل على ثمن الشراء، واشطب على المحول بين الأوامر ولا تسجله في كارتة المخزن نهائياً." },
+          { tag: "فخ 5 • الفصل الثالث", front: "فخ «نسبة الاستغلال» في الاختيارات!", back: "تجاهل نسبة الطاقة المستغلة تماماً إذا طلب الحل بالكلية أو المتغيرة أو المباشرة؛ لا تُستخدم إلا في «المستغلة» فقط." },
+          { tag: "فخ 6 • الفصل الرابع", front: "فخ «المرتجع في FIFO بأكثر من سعر»!", back: "القاعدة: ما يُصرف أولاً يُستخدم أولاً. لو صرف 200 بـ 5 ج و400 بـ 4.5 ج، المرتجع يتسعر بـ 4.5 ج (الأحدث)." },
+          { tag: "فخ 7 • الفصل الخامس", front: "فخ «الوحدات المعيبة» في الأجر بالإنتاج!", back: "الأجر المستحق = عدد الوحدات التامة الجيدة فقط × معدل أجر الوحدة (اطرح المعيبة!)." },
+          { tag: "فخ 8 • الفصل الخامس", front: "فخ «المقام في روان» و«نسبة هالسي»!", back: "في روان المقام هو الزمن المعياري وليس الفعلي. وفي هالسي لا تنسَ ضرب ساعات الوفر في 50%." },
+          { tag: "فخ 9 • الفصل الثامن", front: "فخ «التكلفة المستلمة» في المرحلة الثانية!", back: "نسبة إتمام التكلفة المستلمة لوحدات تحت التشغيل آخر الفترة دائماً 100%." }
+        ],
+        formulas: [
+          { name: "معادلة التكلفة والمفاهيم الخمسة", cat: "المفاهيم والتبويب", eq: "إجمالي التكاليف = مستنفذة (مصروف + ضياع + خسارة) + غير مستنفذة (أصل)", note: "الضياع يمكن تجنبه، الخسارة لا يمكن تجنبها." },
+          { name: "فصل المختلط (أعلى وأدنى نشاط)", cat: "المفاهيم والتبويب", eq: "ب = فرق التكلفة ÷ فرق النشاط | ص = أ + ب س", note: "الاختيار على أساس حجم النشاط (س)." },
+          { name: "معادلة كمية المبيعات", cat: "التوزيع والنظريات", eq: "المبيعات = تام أول + إنتاج الفترة − تام آخر", note: "تُستخدم إذا كانت المبيعات أو آخر المدة مجهولة." },
+          { name: "المتوسط المتحرك", cat: "المواد والأجور", eq: "(قيمة الرصيد + قيمة الوارد) ÷ (كمية الرصيد + كمية الوارد)", note: "يُحسب بعد كل عملية «وارد» فقط." },
+          { name: "معدل أجر الساعة", cat: "المواد والأجور", eq: "إجمالي الأجر (حصة المنشأة) ÷ (فعلية + ضياع مسموح + غياب مقبول)", note: "لا تجمع ما يتحمله العامل." },
+          { name: "الأجر الإضافي والعلاوة", cat: "المواد والأجور", eq: "العلاوة = أجر الساعات الإضافية × نسبة العلاوة", note: "لا تحسب العلاوة على إجمالي الأجر." },
+          { name: "الأجر على أساس الإنتاج", cat: "المواد والأجور", eq: "عدد الوحدات التامة الجيدة × معدل أجر الوحدة", note: "اطرح الوحدات المعيبة أولاً." },
+          { name: "حوافز هالسي (Halsey)", cat: "المواد والأجور", eq: "(الزمن المعياري − الفعلي) × 50% × معدل الأجر", note: "نسبة المشاركة 50%." },
+          { name: "حوافز روان (Rowan)", cat: "المواد والأجور", eq: "(ساعات الوفر ÷ الزمن المعياري) × الفعلي × معدل الأجر", note: "المقام هو الزمن المعياري." },
+          { name: "نسبة الاستغلال", cat: "التوزيع والنظريات", eq: "الطاقة الإنتاجية الفعلية ÷ الطاقة الإنتاجية القصوى", note: "في النظرية المستغلة فقط." },
+          { name: "مجمل وصافي الربح (المباشرة)", cat: "التوزيع والنظريات", eq: "مجمل = المبيعات − (ص. مباشرة + ت. مباشرة) | صافي = مجمل − (إدارية + غ.م)", note: "غير المباشرة المتغيرة لا تدخل قائمة التكاليف المباشرة." },
+          { name: "معدل التحميل لمركز الإنتاج", cat: "التوزيع والنظريات", eq: "إجمالي ت.غ.م للمركز بعد توزيع الخدمات ÷ أساس التحميل", note: "اجمع نصيب الخدمات قبل القسمة." },
+          { name: "معدل تحميل النشاط (ABC)", cat: "التوزيع والنظريات", eq: "تكلفة المجمع ÷ إجمالي محرك التكلفة", note: "مثل عدد مرات النقل أو ساعات الآلات." },
+          { name: "الإنتاج المتجانس وتكلفة الوحدة", cat: "المراحل والأوامر والمقاولات", eq: "التامة + (تحت التشغيل × نسبة الإتمام) | التكلفة ÷ المتجانس", note: "المستلمة في المرحلة الثانية دائماً 100%." },
+          { name: "خسارة التالف الطبيعي", cat: "المراحل والأوامر والمقاولات", eq: "تكلفة التالف الطبيعي − القيمة البيعية للتالف الطبيعي", note: "غير الطبيعي يُرحل كخسارة." },
+          { name: "ربح المقاولة والاحتياطي", cat: "المراحل والأوامر والمقاولات", eq: "الربح = قيمة المعتمدة − تكلفتها | الاحتياطي = الربح × نسبته", note: "الأرباح الموزعة = الربح − الاحتياطي." }
+        ]
+      },
+      { id: "microeconomics", title: "مبادئ الاقتصاد الجزئي", subtitle: "قريباً — جاري تجهيز الألعاب وبنك الأسئلة", icon: "📈", active: false, games: [], prescription: [], formulas: [] },
+      { id: "production_mgmt", title: "إدارة الإنتاج والعمليات", subtitle: "قريباً — جاري تجهيز الألعاب وبنك الأسئلة", icon: "⚙️", active: false, games: [], prescription: [], formulas: [] },
+      { id: "logistics", title: "إدارة اللوجستيات وسلاسل الإنتاج", subtitle: "قريباً — جاري تجهيز الألعاب وبنك الأسئلة", icon: "🚚", active: false, games: [], prescription: [], formulas: [] },
+      { id: "erp_is", title: "نظم المعلومات وتخطيط الموارد", subtitle: "قريباً — جاري تجهيز الألعاب وبنك الأسئلة", icon: "💻", active: false, games: [], prescription: [], formulas: [] }
+    ];
+
+    // =========================================================================
+    // 4. STATE & HUD
+    // =========================================================================
+    let activeSubject = null;
+    let activeGame = null;
+    let currentQuestions = [];
+    let currentIdx = 0;
+    let sessionCorrect = 0;
+    let timerInterval = null;
+    let timeLeft = 30;
+    let lifelines = { "5050": true, hint: true, skip: true };
+
+    // Matching state
+    let matchRoundIdx = 0;
+    let selectedLeft = null;
+    let matchedCount = 0;
+
+    function countTotalCostQuestions() {
+      return TF_QUESTIONS.length + MCQ_QUESTIONS.length + MILLIONAIRE_QUESTIONS.length +
+             CLASSIFY_QUESTIONS.length + CALC_QUESTIONS.length + TRAPS_QUESTIONS.length +
+             FILL_QUESTIONS.length + PROCESS_QUESTIONS.length + MATCH_ROUNDS.length;
+    }
+
+    function updateHUD() {
+      document.getElementById("hud-xp").textContent = progress.xp;
+      document.getElementById("hud-streak").textContent = progress.streak;
+      const total = countTotalCostQuestions();
+      const solvedCount = Object.keys(progress.solved).length;
+      const pct = Math.min(100, Math.round((solvedCount / total) * 100));
+      document.getElementById("hud-progress-pct").textContent = pct + "%";
+      document.getElementById("hud-progress-bar").style.width = pct + "%";
+      const dashQ = document.getElementById("dash-total-q");
+      if (dashQ) dashQ.textContent = total + "+";
+    }
+
+    // =========================================================================
+    // 5. NAVIGATION
+    // =========================================================================
+    function goToDashboard() {
+      stopTimer();
+      document.getElementById("view-subject").classList.add("hidden");
+      document.getElementById("view-dashboard").classList.remove("hidden");
+      document.getElementById("header-back-btn").classList.add("hidden");
+      renderSubjectsDashboard();
+      updateHUD();
+    }
+
+    function renderSubjectsDashboard() {
+      document.getElementById("subjects-grid").innerHTML = SUBJECTS.map(subj => `
+        <div onclick="${subj.active ? `openSubject('${subj.id}')` : ''}"
+          class="neo-card subject-card rounded-2xl p-5 flex flex-col justify-between gap-4 ${subj.active ? 'cursor-pointer border-[#d4af37]' : 'locked opacity-60 cursor-not-allowed'}">
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-4xl">${subj.icon}</span>
+              <span class="px-2.5 py-0.5 rounded-md text-[11px] font-black border ${subj.active ? 'bg-emerald-950 text-emerald-300 border-emerald-500' : 'bg-zinc-900 text-zinc-400 border-zinc-600'}">
+                ${subj.active ? 'مفعّلة ✓' : 'قريباً'}
+              </span>
+            </div>
+            <h3 class="text-lg font-black text-white">${subj.title}</h3>
+            <p class="text-xs text-zinc-400 leading-relaxed">${subj.subtitle}</p>
+          </div>
+          <div class="text-xs font-extrabold ${subj.active ? 'text-[#d4af37]' : 'text-zinc-500'}">
+            ${subj.active ? 'دخول للمادة وبدء اللعب ←' : 'سيتم تفعيلها قريباً'}
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function openSubject(id) {
+      playTone("click");
+      activeSubject = SUBJECTS.find(s => s.id === id);
+      if (!activeSubject) return;
+      document.getElementById("subject-header-icon").textContent = activeSubject.icon;
+      document.getElementById("subject-header-title").textContent = activeSubject.title;
+      document.getElementById("subject-header-sub").textContent = activeSubject.subtitle;
+      document.getElementById("view-dashboard").classList.add("hidden");
+      document.getElementById("view-subject").classList.remove("hidden");
+      document.getElementById("header-back-btn").classList.remove("hidden");
+      switchSubjectTab("games");
+      renderGamesGrid();
+      renderPrescription();
+      renderFormulas(activeSubject.formulas);
+    }
+
+    function switchSubjectTab(tab) {
+      stopTimer();
+      playTone("click");
+      ["games", "prescription", "formulas"].forEach(t => {
+        document.getElementById("stab-" + t).classList.toggle("hidden", t !== tab);
+      });
+      document.querySelectorAll("[data-stab]").forEach(btn => {
+        btn.classList.toggle("active", btn.getAttribute("data-stab") === tab);
+      });
+    }
+
+    // =========================================================================
+    // 6. GAMES GRID & LAUNCHER
+    // =========================================================================
+    function renderGamesGrid() {
+      stopTimer();
+      document.getElementById("quiz-arena").classList.add("hidden");
+      const grid = document.getElementById("games-grid");
+      grid.classList.remove("hidden");
+
+      grid.innerHTML = activeSubject.games.map(g => {
+        const best = progress.bestScores[g.id];
+        return `
+          <div onclick="startGame('${g.id}')" class="neo-card game-card rounded-2xl p-5 cursor-pointer flex flex-col justify-between gap-3">
+            <div class="space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-3xl">${g.icon}</span>
+                <span class="text-[10px] font-black px-2 py-0.5 rounded-md bg-[#6b1d2f] text-[#f3d675] border border-[#d4af37]/60 whitespace-nowrap">${g.tag}</span>
+              </div>
+              <h3 class="text-sm sm:text-base font-black text-white leading-snug">${g.title}</h3>
+              <p class="text-xs text-zinc-400 leading-relaxed">${g.subtitle}</p>
+            </div>
+            <div class="pt-2 border-t border-zinc-800 flex items-center justify-between text-[11px] font-extrabold">
+              <span class="text-[#d4af37]">ابدأ التحدي ←</span>
+              ${best !== undefined ? `<span class="text-emerald-400">أفضل: ${best}%</span>` : `<span class="text-zinc-500">جديد</span>`}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function startGame(gameId) {
+      playTone("click");
+      activeGame = activeSubject.games.find(g => g.id === gameId);
+      if (!activeGame) return;
+
+      document.getElementById("games-grid").classList.add("hidden");
+      document.getElementById("quiz-arena").classList.remove("hidden");
+      document.getElementById("quiz-summary").classList.add("hidden");
+      document.getElementById("feedback-box").classList.add("hidden");
+      document.getElementById("hint-banner").classList.add("hidden");
+      document.getElementById("quiz-category-badge").textContent = `${activeGame.icon} ${activeGame.title}`;
+
+      currentIdx = 0;
+      sessionCorrect = 0;
+      lifelines = { "5050": true, hint: true, skip: true };
+
+      // Hide all bodies first
+      document.getElementById("standard-quiz-body").classList.add("hidden");
+      document.getElementById("matching-game-body").classList.add("hidden");
+      document.getElementById("fill-quiz-body").classList.add("hidden");
+      document.getElementById("millionaire-bar").classList.add("hidden");
+      document.getElementById("timer-badge").classList.add("hidden");
+
+      if (activeGame.type === "match") {
+        matchRoundIdx = 0;
+        document.getElementById("matching-game-body").classList.remove("hidden");
+        renderMatchRound();
+      } else if (activeGame.type === "fill") {
+        currentQuestions = [...activeGame.questions];
+        document.getElementById("fill-quiz-body").classList.remove("hidden");
+        renderFillQuestion();
+      } else if (activeGame.type === "mixed") {
+        currentQuestions = shuffleArray([...activeGame.questions]).slice(0, 20);
+        document.getElementById("standard-quiz-body").classList.remove("hidden");
+        renderStandardQuestion();
+      } else {
+        currentQuestions = [...activeGame.questions];
+        document.getElementById("standard-quiz-body").classList.remove("hidden");
+        if (activeGame.type === "millionaire") {
+          document.getElementById("millionaire-bar").classList.remove("hidden");
+          updateLifelineButtons();
+        }
+        renderStandardQuestion();
+      }
+    }
+
+    function restartCurrentGame() {
+      if (activeGame) startGame(activeGame.id);
+    }
+
+    function closeQuiz() {
+      stopTimer();
+      activeGame = null;
+      renderGamesGrid();
+    }
+
+    function shuffleArray(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    // =========================================================================
+    // 7. TIMER (FOR TIMED CALCULATION CHALLENGE)
+    // =========================================================================
+    function startTimer() {
+      stopTimer();
+      timeLeft = 30;
+      document.getElementById("timer-badge").classList.remove("hidden");
+      document.getElementById("timer-seconds").textContent = timeLeft;
+      timerInterval = setInterval(() => {
+        timeLeft--;
+        document.getElementById("timer-seconds").textContent = timeLeft;
+        if (timeLeft <= 0) {
+          stopTimer();
+          handleStandardAnswer(-1, true);
+        }
+      }, 1000);
+    }
+
+    function stopTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+    }
+
+    // =========================================================================
+    // 8. STANDARD, MILLIONAIRE, TIMED, & MIXED QUESTIONS
+    // =========================================================================
+    function renderStandardQuestion() {
+      const qObj = currentQuestions[currentIdx];
+      document.getElementById("quiz-counter").textContent = `سؤال ${currentIdx + 1} من ${currentQuestions.length}`;
+      document.getElementById("quiz-question").textContent = qObj.q;
+      document.getElementById("feedback-box").classList.add("hidden");
+      document.getElementById("hint-banner").classList.add("hidden");
+
+      if (activeGame.type === "millionaire") {
+        document.getElementById("mill-level").textContent = currentIdx + 1;
+      }
+
+      const letters = ["أ", "ب", "ج", "د"];
+      document.getElementById("quiz-options").innerHTML = qObj.options.map((opt, idx) => `
+        <button id="opt-btn-${idx}" onclick="handleStandardAnswer(${idx}, false)"
+          class="option-btn w-full rounded-xl p-3.5 sm:p-4 text-sm sm:text-base font-bold flex items-center gap-3">
+          <span class="w-7 h-7 rounded-lg bg-[#111111] border border-zinc-600 text-[#d4af37] text-xs font-black flex items-center justify-center shrink-0">
+            ${letters[idx] || idx + 1}
+          </span>
+          <span>${opt}</span>
+        </button>
+      `).join("");
+
+      if (activeGame.type === "timed") startTimer();
+    }
+
+    function useLifeline(type) {
+      if (!lifelines[type]) return;
+      const qObj = currentQuestions[currentIdx];
+      lifelines[type] = false;
+      updateLifelineButtons();
+      playTone("click");
+
+      if (type === "5050") {
+        let removed = 0;
+        for (let i = 0; i < qObj.options.length && removed < 2; i++) {
+          if (i !== qObj.answer) {
+            const btn = document.getElementById(`opt-btn-${i}`);
+            if (btn) {
+              btn.disabled = true;
+              btn.style.opacity = "0.25";
+              removed++;
+            }
+          }
+        }
+      } else if (type === "hint") {
+        const hb = document.getElementById("hint-banner");
+        hb.textContent = "💡 تلميح: " + (qObj.hint || qObj.formula);
+        hb.classList.remove("hidden");
+      } else if (type === "skip") {
+        if (currentIdx < currentQuestions.length - 1) {
+          currentIdx++;
+          renderStandardQuestion();
+        } else {
+          showSummary();
+        }
+      }
+    }
+
+    function updateLifelineButtons() {
+      ["5050", "hint", "skip"].forEach(k => {
+        const btn = document.getElementById(`ll-${k}`);
+        if (btn) btn.disabled = !lifelines[k];
+      });
+    }
+
+    function handleStandardAnswer(selectedIdx, timedOut) {
+      stopTimer();
+      const qObj = currentQuestions[currentIdx];
+      const isCorrect = !timedOut && selectedIdx === qObj.answer;
+
+      document.querySelectorAll(".option-btn").forEach((btn, idx) => {
+        btn.disabled = true;
+        if (idx === qObj.answer) btn.classList.add("correct");
+        else if (idx === selectedIdx && !isCorrect) btn.classList.add("wrong");
+      });
+
+      const qKey = `${activeGame.id}_${currentIdx}`;
+      let gainedXP = 0;
+      if (isCorrect) {
+        sessionCorrect++;
+        progress.streak++;
+        if (progress.streak > progress.bestStreak) progress.bestStreak = progress.streak;
+        gainedXP = activeGame.type === "mixed" ? Math.min(50, 20 + progress.streak * 5) : 20;
+        if (!progress.solved[qKey]) {
+          progress.xp += gainedXP;
+          progress.solved[qKey] = true;
+        } else {
+          progress.xp += Math.round(gainedXP / 2);
+        }
+        playTone("correct");
+        if (progress.streak > 0 && progress.streak % 5 === 0) launchConfetti();
+      } else {
+        progress.streak = 0;
+        playTone("wrong");
+      }
+
+      saveProgress();
+      updateHUD();
+
+      showExplanationBox(
+        isCorrect,
+        timedOut ? `انتهى الوقت! الإجابة الصحيحة: «${qObj.options[qObj.answer]}»` :
+          isCorrect ? `إجابة صحيحة! 🎉 (+${gainedXP} XP)` : `إجابة غير صحيحة — الصح: «${qObj.options[qObj.answer]}»`,
+        qObj.source,
+        qObj.formula,
+        qObj.steps
+      );
+    }
+
+    // =========================================================================
+    // 9. FILL IN THE BLANK
+    // =========================================================================
+    function renderFillQuestion() {
+      const qObj = currentQuestions[currentIdx];
+      document.getElementById("quiz-counter").textContent = `معادلة ${currentIdx + 1} من ${currentQuestions.length}`;
+      document.getElementById("fill-prompt").textContent = qObj.prompt;
+      document.getElementById("fill-equation").textContent = qObj.equation;
+      document.getElementById("feedback-box").classList.add("hidden");
+
+      document.getElementById("fill-options").innerHTML = qObj.options.map((opt, idx) => `
+        <button onclick="handleFillAnswer(${idx})"
+          class="option-btn w-full rounded-xl p-3.5 text-sm sm:text-base font-bold text-center">
+          ${opt}
+        </button>
+      `).join("");
+    }
+
+    function handleFillAnswer(selectedIdx) {
+      const qObj = currentQuestions[currentIdx];
+      const isCorrect = selectedIdx === qObj.answer;
+      document.querySelectorAll("#fill-options .option-btn").forEach((btn, idx) => {
+        btn.disabled = true;
+        if (idx === qObj.answer) btn.classList.add("correct");
+        else if (idx === selectedIdx && !isCorrect) btn.classList.add("wrong");
+      });
+
+      if (isCorrect) {
+        sessionCorrect++;
+        progress.streak++;
+        progress.xp += 25;
+        progress.solved[`fill_${currentIdx}`] = true;
+        playTone("correct");
+      } else {
+        progress.streak = 0;
+        playTone("wrong");
+      }
+      saveProgress();
+      updateHUD();
+
+      showExplanationBox(
+        isCorrect,
+        isCorrect ? "ممتاز! أكملت القانون بشكل صحيح (+25 XP)" : `غير صحيح — الإكمال الصحيح: «${qObj.options[qObj.answer]}»`,
+        qObj.source,
+        qObj.formula,
+        qObj.steps
+      );
+    }
+
+    // =========================================================================
+    // 10. MATCHING PAIRS GAME
+    // =========================================================================
+    function renderMatchRound() {
+      const round = activeGame.rounds[matchRoundIdx];
+      document.getElementById("quiz-counter").textContent = `${round.title} (${matchRoundIdx + 1}/${activeGame.rounds.length})`;
+      document.getElementById("feedback-box").classList.add("hidden");
+      document.getElementById("match-next-btn").classList.add("hidden");
+      selectedLeft = null;
+      matchedCount = 0;
+      document.getElementById("match-progress").textContent = `الأزواج المكتملة: 0 / ${round.pairs.length}`;
+
+      const leftItems = round.pairs.map((p, i) => ({ text: p.left, id: i }));
+      const rightItems = shuffleArray(round.pairs.map((p, i) => ({ text: p.right, id: i })));
+
+      document.getElementById("match-left").innerHTML = leftItems.map(item => `
+        <div id="ml-${item.id}" onclick="pickLeft(${item.id})" class="match-item rounded-xl p-3.5 text-sm font-black text-center">
+          ${item.text}
+        </div>
+      `).join("");
+
+      document.getElementById("match-right").innerHTML = rightItems.map(item => `
+        <div id="mr-${item.id}" onclick="pickRight(${item.id})" class="match-item rounded-xl p-3.5 text-sm font-bold text-center">
+          ${item.text}
+        </div>
+      `).join("");
+    }
+
+    function pickLeft(id) {
+      const el = document.getElementById(`ml-${id}`);
+      if (el.classList.contains("matched")) return;
+      document.querySelectorAll("#match-left .match-item").forEach(x => x.classList.remove("selected"));
+      el.classList.add("selected");
+      selectedLeft = id;
+      playTone("click");
+    }
+
+    function pickRight(id) {
+      if (selectedLeft === null) return;
+      const rightEl = document.getElementById(`mr-${id}`);
+      if (rightEl.classList.contains("matched")) return;
+      const leftEl = document.getElementById(`ml-${selectedLeft}`);
+
+      if (selectedLeft === id) {
+        leftEl.classList.remove("selected");
+        leftEl.classList.add("matched");
+        rightEl.classList.add("matched");
+        selectedLeft = null;
+        matchedCount++;
+        progress.xp += 15;
+        progress.streak++;
+        playTone("correct");
+        const round = activeGame.rounds[matchRoundIdx];
+        document.getElementById("match-progress").textContent = `الأزواج المكتملة: ${matchedCount} / ${round.pairs.length}`;
+        saveProgress();
+        updateHUD();
+
+        if (matchedCount === round.pairs.length) {
+          progress.solved[`match_${matchRoundIdx}`] = true;
+          saveProgress();
+          updateHUD();
+          launchConfetti();
+          showExplanationBox(true, "أحسنت! طابقت جميع العناصر بنجاح (+15 XP لكل زوج)", round.source, round.formula, round.steps);
+          document.getElementById("next-question-btn").textContent =
+            matchRoundIdx < activeGame.rounds.length - 1 ? "الجولة التالية ⬅" : "إنهاء اللعبة 🏆";
+        }
+      } else {
+        rightEl.classList.add("wrong-flash");
+        progress.streak = 0;
+        playTone("wrong");
+        updateHUD();
+        setTimeout(() => rightEl.classList.remove("wrong-flash"), 450);
+      }
+    }
+
+    // =========================================================================
+    // 11. SHARED EXPLANATION BOX & SUMMARY
+    // =========================================================================
+    function showExplanationBox(isCorrect, statusText, source, formula, steps) {
+      const fb = document.getElementById("feedback-box");
+      const status = document.getElementById("feedback-status");
+      fb.classList.remove("hidden");
+
+      if (isCorrect) {
+        fb.style.backgroundColor = "#0c2920";
+        fb.style.borderColor = "#22c55e";
+        status.className = "text-base sm:text-lg font-black text-emerald-300";
+      } else {
+        fb.style.backgroundColor = "#331017";
+        fb.style.borderColor = "#ef4444";
+        status.className = "text-base sm:text-lg font-black text-red-300";
+      }
+      status.textContent = statusText;
+      document.getElementById("feedback-source").textContent = source;
+      document.getElementById("feedback-formula").textContent = formula;
+      document.getElementById("feedback-steps").innerHTML = steps;
+
+      if (activeGame.type !== "match") {
+        document.getElementById("next-question-btn").textContent =
+          currentIdx < currentQuestions.length - 1 ? "السؤال التالي ⬅" : "عرض النتيجة النهائية 🏆";
+      }
+    }
+
+    function nextQuestion() {
+      playTone("click");
+      if (activeGame.type === "match") {
+        if (matchRoundIdx < activeGame.rounds.length - 1) {
+          matchRoundIdx++;
+          renderMatchRound();
+        } else {
+          showSummary(100);
+        }
+        return;
+      }
+
+      if (currentIdx < currentQuestions.length - 1) {
+        currentIdx++;
+        if (activeGame.type === "fill") renderFillQuestion();
+        else renderStandardQuestion();
+      } else {
+        showSummary();
+      }
+    }
+
+    function showSummary(forcedPct) {
+      stopTimer();
+      const total = activeGame.type === "match" ? activeGame.rounds.length : currentQuestions.length;
+      const pct = forcedPct !== undefined ? forcedPct : Math.round((sessionCorrect / total) * 100);
+
+      if (!progress.bestScores[activeGame.id] || pct > progress.bestScores[activeGame.id]) {
+        progress.bestScores[activeGame.id] = pct;
+        saveProgress();
+      }
+
+      document.getElementById("standard-quiz-body").classList.add("hidden");
+      document.getElementById("matching-game-body").classList.add("hidden");
+      document.getElementById("fill-quiz-body").classList.add("hidden");
+      document.getElementById("millionaire-bar").classList.add("hidden");
+      document.getElementById("feedback-box").classList.add("hidden");
+      document.getElementById("timer-badge").classList.add("hidden");
+
+      const sum = document.getElementById("quiz-summary");
+      sum.classList.remove("hidden");
+      document.getElementById("summary-emoji").textContent = pct >= 80 ? "🏆" : pct >= 50 ? "💪" : "📚";
+      document.getElementById("summary-title").textContent = pct >= 80 ? "أداء أسطوري! الامتياز مضمون" : pct >= 50 ? "شغل ممتاز! كمّل تدريب" : "بداية كويسة، راجع الشرح وجرّب تاني";
+      document.getElementById("summary-stats").textContent =
+        activeGame.type === "match"
+          ? `أتممت جميع جولات المطابقة بنجاح! النتيجة: ${pct}%`
+          : `أجبت بشكل صحيح على ${sessionCorrect} من ${total} (${pct}%) — رصيدك الحالي: ${progress.xp} XP`;
+
+      if (pct >= 80) launchConfetti();
+    }
+
+    // =========================================================================
+    // 12. PRESCRIPTION FLIP CARDS & SEARCHABLE FORMULAS
+    // =========================================================================
+    function renderPrescription() {
+      const list = activeSubject.prescription;
+      document.getElementById("presc-count").textContent = `${list.length} فخاخ`;
+      document.getElementById("prescription-grid").innerHTML = list.map(c => `
+        <div class="flip-card" onclick="this.classList.toggle('flipped'); playTone('click');">
+          <div class="flip-card-inner">
+            <div class="flip-front">
+              <span class="inline-block self-start px-2.5 py-1 rounded-md text-[11px] font-black bg-[#6b1d2f] text-[#f3d675] border border-[#d4af37]/60">${c.tag}</span>
+              <h3 class="text-base font-black text-white leading-snug">${c.front}</h3>
+              <span class="text-xs text-[#d4af37] font-bold">اضغط لقلب البطاقة ↺</span>
+            </div>
+            <div class="flip-back">
+              <span class="inline-block self-start px-2.5 py-1 rounded-md text-[11px] font-black bg-black/40 text-[#f3d675]">✅ الحل الصح</span>
+              <p class="text-sm font-bold text-white leading-relaxed">${c.back}</p>
+              <span class="text-[11px] text-zinc-200">اضغط للرجوع</span>
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderFormulas(list) {
+      const tbody = document.getElementById("formulas-tbody");
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="4" class="p-6 text-center text-zinc-400 font-bold">لا توجد نتائج مطابقة للبحث.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = list.map(f => `
+        <tr class="hover:bg-[#222] transition">
+          <td class="p-3.5 font-black text-[#d4af37] whitespace-nowrap">${f.name}</td>
+          <td class="p-3.5 whitespace-nowrap"><span class="px-2 py-0.5 rounded bg-[#6b1d2f] text-[#f3d675] text-[11px] font-bold border border-[#d4af37]/40">${f.cat}</span></td>
+          <td class="p-3.5 font-bold text-white">${f.eq}</td>
+          <td class="p-3.5 text-zinc-300">${f.note}</td>
+        </tr>
+      `).join("");
+    }
+
+    function filterFormulas() {
+      if (!activeSubject) return;
+      const q = document.getElementById("formula-search").value.trim().toLowerCase();
+      const cat = document.getElementById("formula-filter").value;
+      const filtered = activeSubject.formulas.filter(f => {
+        const matchCat = cat === "all" || f.cat === cat;
+        const matchText =
+          f.name.toLowerCase().includes(q) ||
+          f.eq.toLowerCase().includes(q) ||
+          f.note.toLowerCase().includes(q);
+        return matchCat && matchText;
+      });
+      renderFormulas(filtered);
+    }
+
+    // =========================================================================
+    // 13. BOOTSTRAP
+    // =========================================================================
+    window.addEventListener("DOMContentLoaded", () => {
+      loadProgress();
+      goToDashboard();
+    });
+  </script>
+</body>
+</html>
